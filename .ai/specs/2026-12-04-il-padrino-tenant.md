@@ -19,7 +19,7 @@ Dziś nie ma: motywu strony gościa per restauracja (jeden `guest.css` dla wszys
 ## Cel i zakres
 1. **Restauracja jako prawdziwy tenant, nie dane demo:** Il Padrino zakładane tak jak każda restauracja klienta: `restaurant:create` (slug `il-padrino`), konto właściciela z prywatnym hasłem (nie publicznym jak w demo), import menu i karty win z plików CSV przez panel (A-import) z podglądem, przegląd par przez sommeliera i publikacja. Adres gościa: `PUBLIC_BASE_URL/r/il-padrino`.
 2. **Motyw strony gościa per restauracja:** kolor akcentu, kolor tła nagłówka i krój nagłówków wybierane z małej, zamkniętej listy, zapisane przy restauracji. Układ, typografia treści i komponenty zostają nasze.
-3. **Znak BeyondWine:** mały napis „BeyondWine” w stopce strony gościa i panelu (np. „Wine Match · BeyondWine”).
+3. **Znak BeyondWine:** mały napis „BeyondWine” w stopce strony gościa i panelu; na stronie restauracji w trybie demo napis „DEMO · BeyondWine” (decyzja właściciela 2026-12-04).
 
 **Poza zakresem:** edycja motywu przez restaurację w panelu (ustawia operator); własne logo i zdjęcia restauracji (prawa autorskie, decyzja Q1); napoje inne niż wino (piwo, alkohole, koktajle, kawa: silnik dobiera tylko wino); zamówienia online; zmiana danych demo Halki.
 
@@ -35,7 +35,7 @@ Dziś nie ma: motywu strony gościa per restauracja (jeden `guest.css` dla wszys
 - **R3 (izolacja)** Il Padrino i Halka nie widzą swoich danych nawzajem: obowiązują istniejące testy granic (`access-boundaries-*`); nowy test nie jest potrzebny, bo nie powstaje nowa trasa ani uprawnienie.
 - **R4 (motyw)** Motyw w istniejącym polu `restaurant.settings` (json, `restaurant.ts`) pod kluczem `theme`, bez nowej kolumny; typ `RestaurantTheme` w domenowym `Restaurant` (`core/src/domain/types.ts`), port, adaptery w pamięci i PostgreSQL oraz przypadek w `repositoryContract` (§1.3). Pola: `accent` i `header` jako nazwy kolorów z listy dozwolonej w `core` (Zod `strictObject`), `headingFont` z `{default, serif-italic}`, `showcaseNote` (data pobrania menu albo brak). Lista kolorów zawiera tylko warianty z kontrastem co najmniej 4,5:1 wobec tekstu, z którym występują (np. przyciemniony błękit zamiast `#6c9bae`, który z białym tekstem ma ok. 3:1); test w `core` sprawdza każdy kolor listy, bo `check:design` widzi tylko statyczny `guest.css`. Motyw czyta nowy `(guest)/r/[slug]/layout.tsx`: ustawia zmienne CSS na swoim kontenerze i `generateViewport` (`themeColor` z motywu, dziś stałe `#3b0f1c` w `(guest)/layout.tsx`). Krój `serif-italic` to kursywa już używanego lokalnego Bodoni Moda (`docs/DESIGN_SYSTEM.md`), bez nowej zależności. Motyw ustawia operator poleceniem `restaurant:theme -- --slug … --accent … --header … --heading-font … [--showcase-note YYYY-MM-DD | --no-showcase-note]` (nowy skrypt w `packages/db/scripts/`, wpis w `package.json`, test jak dla `restaurant-bootstrap`; wyjątek operatora z §1.3).
 - **R5 (BeyondWine)** Stopka strony gościa i panelu pokazuje mały napis „BeyondWine” (tekst, bez logo; kolor drugorzędny z kontrastem co najmniej 4,5:1, nie konkuruje z marką restauracji). W interfejsie gościa bez słowa „AI” (§7).
-- **R6 (prawda o danych)** Gdy `theme.showcaseNote` jest ustawione, strona gościa restauracji pokazuje dopisek (PL: „Pokaz przygotowany przez BeyondWine, menu ze strony restauracji z {data}”, EN: „Showcase prepared by BeyondWine, menu taken from the restaurant's website on {date}”; teksty w słowniku) i `generateMetadata` na poziomie sluga zwraca `robots: { index: false, follow: false }`, niezależnie od globalnego `showcaseMode`. Dopisek zdejmuje operator (`--no-showcase-note`) po zgodzie restauracji (Q1).
+- **R6 (demo)** Gdy `theme.showcaseNote` jest ustawione (tryb demo), stopka strony gościa tej restauracji pokazuje „DEMO · BeyondWine” zamiast „BeyondWine” (ten sam tekst w PL i EN, w słowniku), a `generateMetadata` na poziomie sluga zwraca `robots: { index: false, follow: false }`, niezależnie od globalnego `showcaseMode`. Tryb demo zdejmuje operator (`--no-showcase-note`) po zgodzie restauracji.
 - **R7 (język treści)** Przed importem właściciel ustawia w Setup język treści na PL (`contentLocale`, domyślnie `en`), bo menu jest po polsku.
 
 ## Kryteria akceptacji
@@ -45,8 +45,8 @@ Dziś nie ma: motywu strony gościa per restauracja (jeden `guest.css` dla wszys
 - [ ] **AC4 (R2)** Po publikacji `/r/il-padrino` pokazuje wszystkie kategorie i dla każdego dania głównego co najmniej jedną propozycję wina z karty Il Padrino; dla dań z parą zatwierdzoną przez sommeliera etykieta „Para sommeliera”. *Ręczne sprawdzenie, zrzuty 390 i 1440 px.*
 - [ ] **AC5 (R4)** Restauracja bez motywu: kontener strony nie ma atrybutu `style` ani atrybutów motywu, `guest.css` bez zmian, a HTML strony Halki po normalizacji z `tests/e2e/guest-compare.ts` (z pominięciem stopki z R5) jest taki sam jak przed zmianą. Z motywem Il Padrino zmienne CSS i `themeColor` pochodzą z motywu. Test w `core` sprawdza kontrast ≥ 4,5:1 dla każdego koloru listy. *Unit + e2e strony gościa.*
 - [ ] **AC6 (R4)** Schemat motywu odrzuca nieznane pole i kolor spoza listy: `restaurant:theme` kończy się kodem 1, komunikat wskazuje pole, w bazie nic się nie zmienia (skrót tabeli `restaurant` przed i po). Kontrakt repozytorium przechodzi w pamięci i na PostgreSQL. *Unit, `test:db`.*
-- [ ] **AC7 (R5)** Napis „BeyondWine” jest w stopce strony gościa i panelu; brak zasobów z zewnątrz (fonty lokalne). *E2E, `check:design`.*
-- [ ] **AC8 (R6)** Z `showcaseNote` strona ma dopisek w PL i EN oraz `<meta name="robots" content="noindex, nofollow">`; po `--no-showcase-note` dopiska i meta nie ma (chyba że globalny `showcaseMode`). *E2E.*
+- [ ] **AC7 (R5)** Napis „BeyondWine” jest w stopce strony gościa i panelu restauracji bez trybu demo; brak zasobów z zewnątrz (fonty lokalne). *E2E, `check:design`.*
+- [ ] **AC8 (R6)** W trybie demo stopka strony gościa Il Padrino ma „DEMO · BeyondWine” (PL i EN) oraz `<meta name="robots" content="noindex, nofollow">`; po `--no-showcase-note` jest „BeyondWine” i nie ma meta (chyba że globalny `showcaseMode`). *E2E.*
 - [ ] **AC9 (weryfikacja)** `npm run lint`, `typecheck`, `test`, `test:db`, `build`, `check:context`, `check:qa`; 390 i 1440 px bez poziomego przewijania i błędów konsoli; `docs/DESIGN_SYSTEM.md`, `docs/DATA_MODEL.md`, `.ai/docs/commands.md` zaktualizowane.
 
 ## Projekt rozwiązania
@@ -55,10 +55,10 @@ Dziś nie ma: motywu strony gościa per restauracja (jeden `guest.css` dla wszys
 3. **Krok w panelu:** import obu CSV, przegląd par, publikacja; zrzuty do logu.
 
 ## Ryzyka i otwarte pytania
-- **Q1 (zgoda restauracji, decyzja właściciela produktu)** Il Padrino to prawdziwa firma. Publiczna strona z jej nazwą, menu i cenami bez jej wiedzy może wprowadzać gości w błąd i narusza jej prawa do treści i marki. Propozycja: do czasu zgody strona tylko z dopiskiem pokazu i `noindex` (R6), bez logo i zdjęć; po zgodzie dopisek zdejmuje operator. Alternatywa: ochrona hasłem (Vercel Deployment Protection) zamiast publicznego adresu.
-- **Q2** Czy motyw ma być w ogóle per restauracja (R4, zmiana modelu danych), czy wystarczy pokaz na naszym motywie z nazwą restauracji? Propozycja: R4, bo to podstawa dla kolejnych klientów.
-- **Q3** BeyondWine to nazwa firmy, a produkt to Wine Match: czy stopka „Wine Match · BeyondWine”, czy tylko „BeyondWine”? Propozycja: „Wine Match by BeyondWine”.
-- **Q4** Ceny i menu ze strony mogą być nieaktualne (strona pokazuje menu sezonowe z gęsiną); dopisek z datą (R6) to mówi.
+- **Q1 (rozstrzygnięte 2026-12-04, właściciel)** Strona Il Padrino to demo dla restauracji, żeby uzyskać jej zgodę: publiczny adres, oznaczenie „DEMO · BeyondWine” (R6), `noindex`, bez logo i zdjęć restauracji. Po zgodzie operator zdejmuje tryb demo; bez zgody restaurację się wyłącza.
+- **Q2 (rozstrzygnięte 2026-12-04)** Motyw per restauracja (R4): właściciel chce strony dopasowanej do restauracji w stylu Wine Match.
+- **Q3 (rozstrzygnięte 2026-12-04, właściciel)** Stopka: „BeyondWine”, a w trybie demo „DEMO · BeyondWine”.
+- **Q4** Ceny i menu ze strony mogą być nieaktualne (strona pokazuje menu sezonowe z gęsiną); dla demo to akceptowalne, przed zdjęciem trybu demo restauracja potwierdza menu i ceny.
 - **Ryzyko:** dobór kolorów z cudzej strony może dać słaby kontrast na naszych komponentach; AC5 wymaga testu kontrastu.
 - **Q5** Producenci „Il Padrino (selekcja)” (12 win) są tymczasowi; warto potwierdzić z restauracją przed publikacją, bo gość widzi producenta.
 
