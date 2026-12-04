@@ -24,7 +24,7 @@ Właściciel: postawić stronę drugiej restauracji (Il Padrino, https://il-padr
 - Liczby wierszy CSV sprawdzone poleceniem `wc -l` (52 i 20 z nagłówkiem).
 
 ## Wynik
-Draft specyfikacji i dane gotowe. Implementacja czeka na `status: approved` od właściciela. Przegląd specyfikacji przez niezależnego agenta: do zlecenia przed akceptacją (§3).
+Draft specyfikacji i dane gotowe. Implementacja czeka na `status: approved` od właściciela. Przegląd niezależny (pod-agent ze świeżym kontekstem): 16 uwag, wszystkie istotne uwzględnione w specyfikacji i w `wines.csv`; po poprawkach import sprawdzony prawdziwym importerem: menu 51/0 błędów, wina 19/0 błędów.
 
 ## Lekcje
 Brak.
