@@ -1,0 +1,20 @@
+producer,wine,vintage,region,country,grape,style,glass price,bottle price
+Andrea Bocelli,Prosecco Premium DOC,,,Włochy,Glera,sparkling,,199
+Il Padrino (selekcja),Prosecco,,,Włochy,Glera,sparkling,35,96
+G.H. Mumm,Cordon Rouge,,Szampania,Francja,,sparkling,,299
+G.H. Mumm,Ice Extra,,Szampania,Francja,,sparkling,,299
+G.H. Mumm,Rose,,Szampania,Francja,,sparkling,,399
+Il Padrino (selekcja),Il Padrino Edizione Limitata Bianco,,Sycylia,Włochy,Vermentino,white,24,109
+Il Padrino (selekcja),Pecorino Terre d'Abruzzo,,Abruzja,Włochy,Pecorino,white,26,119
+Reguta,Traminer Aromatico,,Friuli,Włochy,Traminer Aromatico,white,29,129
+Bodegas Manzanos,Manzanos Blanco,,Rioja,Hiszpania,"Viura, Chardonnay",white,32,139
+Johnson Estate,Sauvignon Blanc,,Marlborough,Nowa Zelandia,Sauvignon Blanc,white,35,149
+Il Padrino (selekcja),Lugana Novacorte,,Veneto,Włochy,Trebbiano di Lugana,white,39,169
+Winnica Andrea Bocelli,Toscana Bianco,,Toskania,Włochy,"Viognier, Vermentino",white,,199
+Il Padrino (selekcja),Il Padrino Edizione Limitata Rosso,,Apulia,Włochy,"Negroamaro, Primitivo",red,24,109
+Il Padrino (selekcja),Pumo Primitivo di Manduria,,Apulia,Włochy,Primitivo,red,26,119
+Bodegas Manzanos,Manzanos Crianza,,Rioja,Hiszpania,"Tempranillo, Graciano, Garnacha",red,36,159
+Il Padrino (selekcja),Chianti Classico,,Toskania,Włochy,"Sangiovese, Canaiolo Nero",red,39,169
+Aresan,Bourbon Cabernet Sauvignon,,Castilla-La Mancha,Hiszpania,Cabernet Sauvignon,red,39,169
+Antigal,Uno Malbec,,Mendoza,Argentyna,Malbec,red,45,199
+Winnica Andrea Bocelli,Toscana Rosso,,Toskania,Włochy,"Sangiovese, Merlot, Syrah, Cabernet Sauvignon",red,,199
