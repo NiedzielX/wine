@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 created: 2026-12-04
 owner: Filip Niedziela
 related: [.ai/specs/research/2026-12-04-il-padrino/menu.csv, .ai/specs/research/2026-12-04-il-padrino/wines.csv, docs/DEPLOYMENT.md (§17, Vercel), .ai/docs/commands.md (restaurant:create, user:create), docs/DESIGN_SYSTEM.md, .ai/runs/2026-12-04-il-padrino-spec.md]
