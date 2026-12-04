@@ -1,0 +1,20 @@
+producer,wine,vintage,region,grape,style,glass price,bottle price
+Andrea Bocelli,Prosecco Premium DOC,,,,sparkling,,199
+,Prosecco,,,,sparkling,35,96
+G.H. Mumm,Cordon Rouge,,,,sparkling,,299
+G.H. Mumm,Ice Extra,,,,sparkling,,299
+G.H. Mumm,Rose,,,,sparkling,,399
+,Il Padrino Edizione Limitata,,"Włochy, Sycylia",Vermentino,white,24,109
+,Pecorino Terre d'Abruzzo,,"Włochy, Abruzja",pecorino,white,26,119
+,Reguta Traminer Aromatico,,"Włochy, Friuli",Traminer Aromatico,white,29,129
+,Manzanos Blanco,,"Hiszpania, Rioja","Viura, Chardonnay",white,32,139
+,Sauvignon Blanc Johnson Estate,,"Nowa Zelandia, Malborough",Sauvignon Blanc,white,35,149
+,Lugana Novacorte,,"Włochy, Veneto",Trebbianoe Lugana,white,39,169
+Winnica Andrea Bocelli,Toscana Bianco,,"Włochy, Toskania",Viognier Vermentino,white,,199
+,Il Padrino Edizione Limitata,,"Włochy, Apulia",Negroamaro Primitivo,red,24,109
+,Pumo Primitivo Di Manduria,,"Włochy, Apulia",Primitivo,red,26,119
+,Manzanos Crianza,,"Hiszpania, Rioja","Tempranillo, Graciano, Garnacha",red,36,159
+,Chianti Classico,,"Włochy, Toskania","Sangiovese, Canaiolo Nero",red,39,169
+,Aresan Bourbon Cabernet Sauvignon,,"Hiszpania, Castilla La Mancha",Cabernet Sauvignon,red,39,169
+,Antigal Uno Malbec,,"Argentyna, Mendoza",Malbec,red,45,199
+Winnica Andrea Bocelli,Toscana Rosso,,"Włochy, Toskania","Sangiovese, Merlot, Syrah e Cabernet Sauvignon",red,,199
