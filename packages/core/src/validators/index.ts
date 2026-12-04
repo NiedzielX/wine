@@ -22,3 +22,4 @@ export * from './catalog/dish-create.schema';
 export * from './catalog/wine-create.schema';
 export * from './picks/pick.schema';
 export * from './picks/simulation.schema';
+export * from './restaurants/theme.schema';

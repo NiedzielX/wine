@@ -87,6 +87,7 @@ export * from './services/picks/picks-simulation-service';
 export * from './services/publishing/snapshot';
 export * from './services/publishing/published-view';
 export * from './services/restaurants/restaurant-service';
+export * from './services/restaurants/theme';
 export * from './demo/halka';
 export * from './demo/dataset';
 export * from './demo/users';

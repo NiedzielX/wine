@@ -1,4 +1,5 @@
 /** Shared domain types. Mirrors docs/DATA_MODEL.md. */
+import type { RestaurantTheme } from '../validators/restaurants/theme.schema';
 import type { CommentTranslations, DishTranslations, RestaurantTranslations, WineTranslations } from '../i18n/content';
 import type { Locale } from '../i18n/locale';
 
@@ -153,6 +154,8 @@ export interface RestaurantSettings {
   showUnreviewed: boolean;
   /** show match percentages to guests */
   showScores: boolean;
+  /** the guest-page theme and demo mark (spec 2026-12-04-il-padrino-tenant, R4/R6); absent = the Wine Match look */
+  theme?: RestaurantTheme;
 }
 
 export const DEFAULT_RESTAURANT_SETTINGS: RestaurantSettings = { showUnreviewed: true, showScores: true };

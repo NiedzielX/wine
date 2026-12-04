@@ -38,7 +38,8 @@ export const pl = {
     languageNames: { pl: 'Polski', en: 'English' },
     languageShort: { pl: 'PL', en: 'EN' },
     back: 'Wstecz',
-    close: 'Zamknij'
+    close: 'Zamknij',
+    brand: { mark: 'BeyondWine', demoMark: 'DEMO · BeyondWine' }
   },
   showcase: showcasePl,
   guest: {

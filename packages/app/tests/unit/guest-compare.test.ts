@@ -27,6 +27,14 @@ describe('guest read comparison (T-33 helpers)', () => {
     expect(normalise(changed)).toContain('SECRET-NOTE');
   });
 
+  it('the theme-color tag before or after the title is the same read; another colour is not', () => {
+    const at = (head: string) => `<html><head>${head}</head><body>x</body></html>`;
+    const tag = (c: string) => `<meta name="theme-color" content="${c}"/>`;
+    expect(normalise(at(`${tag('#3b0f1c')}<title>Menu</title>`))).toBe(normalise(at(`<title>Menu</title>${tag('#3b0f1c')}`)));
+    expect(normalise(at(`${tag('#3b0f1c')}<title>Menu</title>`))).not.toBe(normalise(at(`<title>Menu</title>${tag('#2b2e38')}`)));
+    expect(normalise(at(`<title>Menu</title>${tag('#2b2e38')}`))).toContain('#2b2e38');
+  });
+
   it('a change in the HTML outside the flight rows still makes two reads differ', () => {
     const a = page('n1', chunk([...META, ...BODY]));
     const b = a.replace('<main>Menu of tonight</main>', '<main>Menu of tonight, edited</main>');

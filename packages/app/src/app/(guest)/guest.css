@@ -5,6 +5,8 @@
  */
 @import "tailwindcss";
 @import "@fontsource-variable/bodoni-moda";
+/* the italic is loaded by the browser only on a restaurant whose theme asks for italic headings (spec 2026-12-04-il-padrino-tenant, R4) */
+@import "@fontsource-variable/bodoni-moda/wght-italic.css";
 @import "@fontsource-variable/hanken-grotesk";
 
 @source "../../../../ui/src/brand";
@@ -48,4 +50,6 @@
   /* Reserve the scrollbar's width: no sideways jump when a route is taller or shorter than the viewport. */
   html { scrollbar-gutter: stable; }
   body { @apply bg-page font-sans text-ink antialiased; }
+  /* a restaurant theme with italic headings: only inside its container (r/[slug]/layout.tsx), never without a theme */
+  [data-theme-heading="serif-italic"] .font-serif { font-style: italic; }
 }

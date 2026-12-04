@@ -110,7 +110,9 @@ export const en = {
     languageNames: { pl: 'Polski', en: 'English' },
     languageShort: { pl: 'PL', en: 'EN' },
     back: 'Back',
-    close: 'Close'
+    close: 'Close',
+    /** our company mark in the footer of the guest page and the dashboard; `demoMark` on a restaurant in demo mode (spec 2026-12-04-il-padrino-tenant, R5/R6) */
+    brand: { mark: 'BeyondWine', demoMark: 'DEMO · BeyondWine' }
   },
   showcase: showcaseEn,
   guest: {

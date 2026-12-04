@@ -36,6 +36,7 @@
     "user:create": "npm run user:create -w @wine-match/db --",
     "user:invite": "tsx scripts/user-invite.ts",
     "restaurant:create": "npm run restaurant:create -w @wine-match/db --",
+    "restaurant:theme": "npm run restaurant:theme -w @wine-match/db --",
     "audit:gate": "node scripts/audit-gate.mjs",
     "secrets:scan": "node scripts/secret-scan.mjs",
     "secrets:scan:history": "node scripts/secret-scan.mjs --history",

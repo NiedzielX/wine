@@ -42,6 +42,8 @@ export function AdminShell({ restaurant, reviewCount, publishCount, user, locale
           <div className="min-w-0"><b className="block truncate font-medium">{user.name}</b><small className="text-xs text-muted-foreground">{user.role}</small></div>
           <form action={logout}><Button type="submit" variant="outline" size="sm">{nav.signOut}</Button></form>
         </div>
+        {/* our company mark (spec 2026-12-04-il-padrino-tenant, R5) */}
+        <small data-brand-mark="brand" className="px-1 text-xs text-muted-foreground">{t.common.brand.mark}</small>
       </aside>
       <div className="min-w-0">
         <div className="hidden items-center justify-between gap-4 border-b px-10 py-2 print:hidden lg:flex">
