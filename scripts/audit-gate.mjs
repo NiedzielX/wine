@@ -30,6 +30,16 @@ const ACCEPTED = [
     advisory: 'GHSA-fc5q-39xc-vjpf',
     reason: 'unreachable: awilix glob loading is not used (container.ts registers every dependency explicitly)',
     expires: '2027-01-15'
+  },
+  {
+    // testkit → testcontainers → archiver → glob → foreground-child → cross-spawn@7.0.6. Both flaws are Windows-only
+    // (batch-file command injection, backslash argument injection); CI, the image and Vercel run on Linux, and the path is
+    // test tooling (testcontainers). The fix (7.1.x) was published 2026-11-28, younger than the 14-day rule (AGENTS.md §1.1):
+    // bump through overrides once 7.1.2 is 14 days old, then delete this entry.
+    packages: ['cross-spawn'],
+    advisory: ['GHSA-ghv9-86vm-4v8m', 'GHSA-m6qr-m48x-3xhh'],
+    reason: 'unreachable: Windows-only, test tooling on Linux; fix release younger than 14 days',
+    expires: '2026-12-14'
   }
 ];
 
