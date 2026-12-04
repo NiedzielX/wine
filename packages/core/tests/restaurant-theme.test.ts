@@ -13,15 +13,16 @@ const SURFACE = '#ffffff';
 const PADRINO: RestaurantTheme = { accent: 'dusty-blue', header: 'graphite', headingFont: 'serif-italic', demoSince: '2026-12-04' };
 
 describe('theme colours keep 4.5:1 text contrast (check:design sees only guest.css, so the lists are checked here)', () => {
+  const ACCENTS = Object.keys(THEME_ACCENTS) as Array<keyof typeof THEME_ACCENTS>;
   it.each(Object.entries(THEME_ACCENTS))('accent %s: light text on it, and as text on paper, surface and its soft tint', (name, hex) => {
-    expect(contrastRatio(hex, THEME_ON_COLOR)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(hex, THEME_ON_COLOR[name as keyof typeof THEME_ON_COLOR])).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(hex, PAPER)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(hex, SURFACE)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(hex, THEME_SOFT[name as keyof typeof THEME_SOFT])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(Object.entries(THEME_HEADERS))('header %s: light text on it', (_name, hex) => {
-    expect(contrastRatio(hex, THEME_ON_COLOR)).toBeGreaterThanOrEqual(4.5);
+  it.each(Object.entries(THEME_HEADERS))('header %s: the light text of every accent on it', (_name, hex) => {
+    for (const a of ACCENTS) expect(contrastRatio(hex, THEME_ON_COLOR[a])).toBeGreaterThanOrEqual(4.5);
   });
 
   it('the restaurant website blue itself would fail, which is why the list holds a darker one', () => {
@@ -60,8 +61,12 @@ describe('themeCssVars and themeColor', () => {
   });
 
   it('a theme overrides the four colour tokens of guest.css and the bar colour', () => {
-    expect(themeCssVars(PADRINO)).toEqual({ '--color-wine': '#3f6878', '--color-wine-deep': '#2b2e38', '--color-on-wine': THEME_ON_COLOR, '--color-wine-soft': '#edf3f6' });
+    expect(themeCssVars(PADRINO)).toEqual({ '--color-wine': '#3f6878', '--color-wine-deep': '#2b2e38', '--color-on-wine': '#f4f6f8', '--color-wine-soft': '#edf3f6' });
     expect(themeColor(PADRINO)).toBe('#2b2e38');
+  });
+
+  it('accent wine with header wine-deep gives exactly the Wine Match tokens of guest.css', () => {
+    expect(themeCssVars({ accent: 'wine', header: 'wine-deep', headingFont: 'default' })).toEqual({ '--color-wine': '#5a1a2c', '--color-wine-deep': '#3b0f1c', '--color-on-wine': '#f3e9eb', '--color-wine-soft': '#f6eef1' });
   });
 });
 
@@ -71,6 +76,12 @@ describe('RestaurantService.guestTheme', () => {
     const repos = createMemoryRepositories(MemoryStore.from(ds));
     return { ds, repos, svc: new RestaurantService(repos) };
   };
+
+  it('a stored theme outside the lists (edited by hand) reads as no theme', async () => {
+    const { ds, repos, svc } = setup();
+    await repos.restaurantWriteRepository.updateSettings(ds.restaurant.id, { showUnreviewed: true, showScores: true, theme: { ...PADRINO, accent: 'pink' } as never });
+    expect(await svc.guestTheme(ds.restaurant.slug)).toEqual({ theme: null });
+  });
 
   it('null for an unknown slug, theme null for the Wine Match look', async () => {
     const { ds, svc } = setup();

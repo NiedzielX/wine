@@ -1,7 +1,7 @@
 import { THEME_ACCENTS, THEME_HEADERS, type RestaurantTheme } from '../../validators/restaurants/theme.schema';
 
-/** Text on a themed accent or header (one neutral light colour for every theme, so the lists can be checked as a grid). */
-export const THEME_ON_COLOR = '#f4f6f8';
+/** Text on a themed accent and header, per accent: `wine` keeps the Wine Match colour, so `accent: wine` looks like no theme. */
+export const THEME_ON_COLOR = { wine: '#f3e9eb', 'dusty-blue': '#f4f6f8' } as const satisfies Record<keyof typeof THEME_ACCENTS, string>;
 /** The light tint behind accent text (chips, soft cards) on a themed page. */
 export const THEME_SOFT = { wine: '#f6eef1', 'dusty-blue': '#edf3f6' } as const satisfies Record<keyof typeof THEME_ACCENTS, string>;
 
@@ -24,7 +24,7 @@ export function themeCssVars(theme: RestaurantTheme | null | undefined): Record<
   return {
     '--color-wine': THEME_ACCENTS[theme.accent],
     '--color-wine-deep': THEME_HEADERS[theme.header],
-    '--color-on-wine': THEME_ON_COLOR,
+    '--color-on-wine': THEME_ON_COLOR[theme.accent],
     '--color-wine-soft': THEME_SOFT[theme.accent]
   };
 }

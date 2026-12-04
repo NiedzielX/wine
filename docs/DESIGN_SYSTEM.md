@@ -84,8 +84,8 @@ Spec `2026-12-04-il-padrino-tenant`. Restauracja może mieć motyw strony gości
 
 | Lista | Wartości | Kontrast |
 |---|---|---|
-| akcent | `wine` `#5a1a2c`, `dusty-blue` `#3f6878` (przyciemniony błękit; `#6c9bae` ze strony restauracji ma z białym ok. 3:1) | ≥ 4,5:1 z tekstem `#f4f6f8`, na papierze, powierzchni i własnym jasnym tle |
-| nagłówek | `wine-deep` `#3b0f1c`, `graphite` `#2b2e38` | ≥ 4,5:1 z tekstem `#f4f6f8` |
+| akcent | `wine` `#5a1a2c`, `dusty-blue` `#3f6878` (przyciemniony błękit; `#6c9bae` ze strony restauracji ma z białym ok. 3:1) | ≥ 4,5:1 z tekstem akcentu (`wine`: `#f3e9eb`, `dusty-blue`: `#f4f6f8`), na papierze, powierzchni i własnym jasnym tle |
+| nagłówek | `wine-deep` `#3b0f1c`, `graphite` `#2b2e38` | ≥ 4,5:1 z tekstem każdego akcentu |
 
 `check:design` widzi tylko `guest.css`, więc kontrast list sprawdza `packages/core/tests/restaurant-theme.test.ts`; nowy kolor = wpis na liście + test przechodzi. Motyw ustawia operator: `npm run restaurant:theme` (`.ai/docs/commands.md`).
 

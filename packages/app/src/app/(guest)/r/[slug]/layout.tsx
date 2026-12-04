@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import type { CSSProperties, ReactNode } from 'react';
+import { cache, type CSSProperties, type ReactNode } from 'react';
 import { themeColor, themeCssVars } from '@wine-match/core';
 import { getI18n } from '@/server/i18n';
 import { getRequestScope } from '@/server/request-scope';
 
 type Props = { params: Promise<{ slug: string }> };
 
-const themeOf = async (slug: string) => (await (await getRequestScope()).cradle.restaurantService.guestTheme(slug))?.theme ?? null;
+/** One lookup per request for the layout, its metadata and its viewport. */
+const themeOf = cache(async (slug: string) => (await (await getRequestScope()).cradle.restaurantService.guestTheme(slug))?.theme ?? null);
 
 /** A restaurant in demo mode (R6) is not indexed, whatever the instance; otherwise the root guest layout decides. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

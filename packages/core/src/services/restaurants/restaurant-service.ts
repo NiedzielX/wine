@@ -1,6 +1,6 @@
 import { InvariantError, NotFoundError, ValidationError } from '../../errors';
 import type { Repositories, RestaurantDetails } from '../../ports/repositories';
-import type { RestaurantTheme } from '../../validators/restaurants/theme.schema';
+import { restaurantThemeSchema, type RestaurantTheme } from '../../validators/restaurants/theme.schema';
 
 export type RestaurantServiceDeps = Pick<Repositories, 'restaurantRepository' | 'restaurantWriteRepository'>;
 
@@ -33,7 +33,9 @@ export class RestaurantService {
   async guestTheme(slug: string): Promise<{ theme: RestaurantTheme | null } | null> {
     const r = await this.d.restaurantRepository.findBySlug(slug);
     if (!r) return null;
-    return { theme: r.settings?.theme ?? null };
+    // a stored value outside the lists (e.g. edited by hand) gives the Wine Match look, never undefined colours
+    const parsed = restaurantThemeSchema.safeParse(r.settings?.theme);
+    return { theme: parsed.success ? parsed.data : null };
   }
 
   async updateDetails(slug: string, input: Partial<RestaurantDetails>): Promise<RestaurantDetails> {

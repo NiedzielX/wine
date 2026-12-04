@@ -7,8 +7,11 @@
  *    of the render resolve. On `/r/{slug}` the metadata rows (`f:null`, `15:[title, description]` from `generateMetadata`) race the
  *    page body (`c:[…]`): in about one read in ten the body row comes first. The rows, their ids and their contents are the same;
  *    only their order, and where they sit among the HTML chunks, differs.
- * So a read is normalised to: the HTML without the flight scripts, then the flight rows sorted. Every row stays, so nothing hides
- * in the comparison: a leaked value still shows up in the text, and a changed row still makes two reads differ.
+ *  - the restaurant layout has `generateViewport` (spec 2026-12-04-il-padrino-tenant, R4): its `<meta name="theme-color">` races
+ *    the `generateMetadata` tags in the head, so it sits before or after `<title>`.
+ * So a read is normalised to: the HTML without the flight scripts and the theme-color tag, then the theme-color tag(s), then the
+ * flight rows sorted. Every row and tag stays, so nothing hides in the comparison: a leaked value still shows up in the text, and a
+ * changed row or colour still makes two reads differ.
  */
 
 export interface GuestRead { status: number; text: string }
@@ -17,6 +20,9 @@ export type GuestReads = Record<string, GuestRead>;
 /** One streamed chunk of Flight rows: `self.__next_f.push([1,"<rows as a JSON string>"])`. */
 const FLIGHT_CHUNK = /<script>self\.__next_f\.push\((\[1,"(?:[^"\\]|\\.)*"\])\)<\/script>/g;
 
+/** The browser bar colour tag, whose place in the head is not stable (see above). */
+const THEME_COLOR = /<meta name="theme-color" content="[^"]*"\/>/g;
+
 /** The nonce and the order of the streamed Flight rows taken out (see above). Deterministic: the same content gives the same text. */
 export function normalise(text: string): string {
   const rows: string[] = [];
@@ -24,8 +30,11 @@ export function normalise(text: string): string {
     rows.push(...(JSON.parse(chunk)[1] as string).split('\n').filter(Boolean));
     return '';
   });
+  const colours: string[] = [];
+  const page = html.replace(THEME_COLOR, (tag) => { colours.push(tag); return ''; });
+  const head = colours.length ? `\n<!--theme-color-->\n${colours.sort().join('\n')}` : '';
   const flight = rows.length ? `\n<!--flight rows, sorted-->\n${rows.sort().join('\n')}` : '';
-  return (html + flight).replace(/nonce="[^"]*"/g, 'nonce=""').replace(/"nonce":"[^"]*"/g, '"nonce":""');
+  return (page + head + flight).replace(/nonce="[^"]*"/g, 'nonce=""').replace(/"nonce":"[^"]*"/g, '"nonce":""');
 }
 
 /** The first difference of two reads: path, offset and ±80 characters around it, or null when they are equal. For failures in CI. */
