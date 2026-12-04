@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { buildDemoDataset } from '../src/demo/dataset';
+import { createMemoryRepositories, MemoryStore } from '../src/memory/memory-repositories';
+import { PublishService } from '../src/services/publishing/publish-service';
+import { RestaurantService } from '../src/services/restaurants/restaurant-service';
+import { contrastRatio, THEME_ON_COLOR, THEME_SOFT, themeColor, themeCssVars } from '../src/services/restaurants/theme';
+import { parseWith } from '../src/validators/parse';
+import { restaurantThemeSchema, THEME_ACCENTS, THEME_HEADERS, type RestaurantTheme } from '../src/validators/restaurants/theme.schema';
+
+// spec 2026-12-04-il-padrino-tenant, R4 / AC5 / AC6
+const PAPER = '#f5f3f4';
+const SURFACE = '#ffffff';
+const PADRINO: RestaurantTheme = { accent: 'dusty-blue', header: 'graphite', headingFont: 'serif-italic', demoSince: '2026-12-04' };
+
+describe('theme colours keep 4.5:1 text contrast (check:design sees only guest.css, so the lists are checked here)', () => {
+  it.each(Object.entries(THEME_ACCENTS))('accent %s: light text on it, and as text on paper, surface and its soft tint', (name, hex) => {
+    expect(contrastRatio(hex, THEME_ON_COLOR)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(hex, PAPER)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(hex, SURFACE)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(hex, THEME_SOFT[name as keyof typeof THEME_SOFT])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(Object.entries(THEME_HEADERS))('header %s: light text on it', (_name, hex) => {
+    expect(contrastRatio(hex, THEME_ON_COLOR)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the restaurant website blue itself would fail, which is why the list holds a darker one', () => {
+    expect(contrastRatio('#6c9bae', '#ffffff')).toBeLessThan(4.5);
+  });
+
+  it('computes the WCAG ratio (black on white is 21:1, a colour on itself 1:1)', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#3f6878', '#3f6878')).toBe(1);
+  });
+});
+
+describe('restaurantThemeSchema', () => {
+  it('accepts the Il Padrino theme with and without the demo date', () => {
+    expect(parseWith(restaurantThemeSchema, PADRINO)).toEqual(PADRINO);
+    const { demoSince: _d, ...live } = PADRINO;
+    expect(parseWith(restaurantThemeSchema, live)).toEqual(live);
+  });
+
+  it.each([
+    ['an unknown field', { ...PADRINO, logo: 'x.png' }],
+    ['a colour outside the list', { ...PADRINO, accent: '#6c9bae' }],
+    ['an unknown header', { ...PADRINO, header: 'black' }],
+    ['an unknown font', { ...PADRINO, headingFont: 'comic' }],
+    ['a demo date that is not a date', { ...PADRINO, demoSince: 'yesterday' }]
+  ])('refuses %s', (_label, input) => {
+    expect(() => parseWith(restaurantThemeSchema, input)).toThrow(expect.objectContaining({ code: 'validation_failed' }));
+  });
+});
+
+describe('themeCssVars and themeColor', () => {
+  it('no theme = no properties and the Wine Match bar colour (the page renders as before)', () => {
+    expect(themeCssVars(null)).toEqual({});
+    expect(themeCssVars(undefined)).toEqual({});
+    expect(themeColor(null)).toBe('#3b0f1c');
+  });
+
+  it('a theme overrides the four colour tokens of guest.css and the bar colour', () => {
+    expect(themeCssVars(PADRINO)).toEqual({ '--color-wine': '#3f6878', '--color-wine-deep': '#2b2e38', '--color-on-wine': THEME_ON_COLOR, '--color-wine-soft': '#edf3f6' });
+    expect(themeColor(PADRINO)).toBe('#2b2e38');
+  });
+});
+
+describe('RestaurantService.guestTheme', () => {
+  const setup = () => {
+    const ds = buildDemoDataset({ ids: 'uuid' });
+    const repos = createMemoryRepositories(MemoryStore.from(ds));
+    return { ds, repos, svc: new RestaurantService(repos) };
+  };
+
+  it('null for an unknown slug, theme null for the Wine Match look', async () => {
+    const { ds, svc } = setup();
+    expect(await svc.guestTheme('no-such-place')).toBeNull();
+    expect(await svc.guestTheme(ds.restaurant.slug)).toEqual({ theme: null });
+  });
+
+  it('gives back the stored theme, and a panel settings change keeps it', async () => {
+    const { ds, repos, svc } = setup();
+    await repos.restaurantWriteRepository.updateSettings(ds.restaurant.id, { showUnreviewed: true, showScores: true, theme: PADRINO });
+    await new PublishService(repos as never).updateSettings(ds.restaurant.slug, { showScores: false });
+    expect(await svc.guestTheme(ds.restaurant.slug)).toEqual({ theme: PADRINO });
+    expect((await repos.restaurantRepository.findBySlug(ds.restaurant.slug))?.settings?.showScores).toBe(false);
+  });
+});

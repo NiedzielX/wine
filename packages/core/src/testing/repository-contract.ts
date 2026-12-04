@@ -4,7 +4,7 @@ import { seedUsageEvents } from './usage-events';
 import { salesContract } from './sales-contract';
 import { proofLaunchContract } from './proof-launch-contract';
 import type { DemoDataset } from '../demo/dataset';
-import type { OpportunityDismissal } from '../domain/types';
+import { DEFAULT_RESTAURANT_SETTINGS, type OpportunityDismissal } from '../domain/types';
 import type { GuestInteractionInput, Repositories } from '../ports/repositories';
 
 /**
@@ -28,6 +28,15 @@ export function repositoryContract(
     t.it('finds a restaurant by slug and returns null for unknown slugs', async () => {
       t.expect((await repos.restaurantRepository.findBySlug(ds.restaurant.slug))?.id).toBe(ds.restaurant.id);
       t.expect(await repos.restaurantRepository.findBySlug('no-such-place')).toBeNull();
+    });
+
+    t.it('stores the guest theme inside the settings and gives it back whole (spec 2026-12-04-il-padrino-tenant, R4)', async () => {
+      const before = (await repos.restaurantRepository.findBySlug(ds.restaurant.slug))?.settings ?? DEFAULT_RESTAURANT_SETTINGS;
+      const theme = { accent: 'dusty-blue', header: 'graphite', headingFont: 'serif-italic', demoSince: '2026-12-04' } as const;
+      await repos.restaurantWriteRepository.updateSettings(ds.restaurant.id, { ...before, theme });
+      t.expect((await repos.restaurantRepository.findBySlug(ds.restaurant.slug))?.settings).toEqual({ ...before, theme });
+      await repos.restaurantWriteRepository.updateSettings(ds.restaurant.id, { showUnreviewed: before.showUnreviewed, showScores: before.showScores });
+      t.expect((await repos.restaurantRepository.findBySlug(ds.restaurant.slug))?.settings?.theme).toBeUndefined();
     });
 
     t.it('returns dishes equal to the dataset, scoped by restaurant', async () => {

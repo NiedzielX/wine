@@ -1,5 +1,6 @@
 import { InvariantError, NotFoundError, ValidationError } from '../../errors';
 import type { Repositories, RestaurantDetails } from '../../ports/repositories';
+import type { RestaurantTheme } from '../../validators/restaurants/theme.schema';
 
 export type RestaurantServiceDeps = Pick<Repositories, 'restaurantRepository' | 'restaurantWriteRepository'>;
 
@@ -23,6 +24,16 @@ export class RestaurantService {
 
   constructor(deps: RestaurantServiceDeps) {
     this.d = deps;
+  }
+
+  /**
+   * The guest-page theme of a restaurant (spec 2026-12-04-il-padrino-tenant, R4): live settings, like `showScores`, not
+   * part of a published version. `null` for an unknown slug; `theme: null` for a restaurant with the Wine Match look.
+   */
+  async guestTheme(slug: string): Promise<{ theme: RestaurantTheme | null } | null> {
+    const r = await this.d.restaurantRepository.findBySlug(slug);
+    if (!r) return null;
+    return { theme: r.settings?.theme ?? null };
   }
 
   async updateDetails(slug: string, input: Partial<RestaurantDetails>): Promise<RestaurantDetails> {

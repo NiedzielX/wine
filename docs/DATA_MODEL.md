@@ -104,7 +104,7 @@ erDiagram
 | currency | char(3) | `PLN` |
 | timezone | text | `Europe/Warsaw` |
 | wine_director_user_id | uuid FK → User | nazwisko pokazywane gościom |
-| settings | jsonb | `{showUnreviewed: bool, showScores: bool, glassPourMl: 150, locale: "en"}` |
+| settings | jsonb | `{showUnreviewed: bool, showScores: bool, glassPourMl: 150, locale: "en", theme?: {accent, header, headingFont, demoSince?}}`; `theme` to motyw strony gościa i tryb demo (spec `2026-12-04-il-padrino-tenant`), wartości z list w `core`, ustawia `restaurant:theme` |
 | status | enum | `onboarding`, `active`, `paused`, `archived` |
 | current_version_id | uuid FK → PublishedVersion | co widzą goście |
 | published_at | timestamptz | |

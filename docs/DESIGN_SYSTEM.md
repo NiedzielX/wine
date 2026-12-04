@@ -78,6 +78,19 @@ Każdy komponent z `packages/app/src/app/(guest)/_components/guest-ui.tsx` ma tu
 
 Dla agentów: wybieraj komponent po tabeli, nie po wyglądzie. Jeśli żaden nie pasuje, zapytaj zamiast wymyślać nowy.
 
+### 5b. Motyw restauracji i znak BeyondWine
+
+Spec `2026-12-04-il-padrino-tenant`. Restauracja może mieć motyw strony gościa (`settings.theme`): kolor akcentu, kolor nagłówka i kursywę nagłówków, wybierane **z zamkniętych list** w `core` (`THEME_ACCENTS`, `THEME_HEADERS`, `THEME_HEADING_FONTS`), nigdy z dowolnego heksa. `(guest)/r/[slug]/layout.tsx` nadpisuje na swoim kontenerze tylko cztery tokeny (`--color-wine`, `--color-wine-deep`, `--color-on-wine`, `--color-wine-soft`) i `themeColor`; układ, skale, komponenty i fonty treści zostają nasze. Kursywa to `Bodoni Moda` (lokalny `wght-italic`, bez nowej zależności). Bez motywu kontener nie ma żadnych właściwości i strona wygląda jak dotąd.
+
+| Lista | Wartości | Kontrast |
+|---|---|---|
+| akcent | `wine` `#5a1a2c`, `dusty-blue` `#3f6878` (przyciemniony błękit; `#6c9bae` ze strony restauracji ma z białym ok. 3:1) | ≥ 4,5:1 z tekstem `#f4f6f8`, na papierze, powierzchni i własnym jasnym tle |
+| nagłówek | `wine-deep` `#3b0f1c`, `graphite` `#2b2e38` | ≥ 4,5:1 z tekstem `#f4f6f8` |
+
+`check:design` widzi tylko `guest.css`, więc kontrast list sprawdza `packages/core/tests/restaurant-theme.test.ts`; nowy kolor = wpis na liście + test przechodzi. Motyw ustawia operator: `npm run restaurant:theme` (`.ai/docs/commands.md`).
+
+**Znak BeyondWine.** Stopka każdej strony restauracji (gość) i boczny panel (panel) mają mały napis „BeyondWine” (`t.common.brand`, tekst `text-ink-3` / `text-muted-foreground`, bez logo). Restauracja w trybie demo (`theme.demoSince`) ma w stopce „DEMO · BeyondWine” i `robots: noindex, nofollow`; tryb demo zdejmuje operator.
+
 ## 8. Ograniczenia tej wersji dokumentu
 
 - Układ: mobile-first. Szerokość kolumny na telefonie 100%; od 768 px kolumna rozciąga się (bez maksymalnej szerokości 480 px), od 1024 px dwie kolumny (menu i treść). Szerokość treści tekstowej do 75 znaków.
