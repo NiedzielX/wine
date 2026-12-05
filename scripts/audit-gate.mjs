@@ -33,11 +33,12 @@ const ACCEPTED = [
   },
   {
     // testkit → testcontainers → archiver → glob → foreground-child → cross-spawn@7.0.6. Both flaws are Windows-only
-    // (batch-file command injection, backslash argument injection); CI, the image and Vercel run on Linux, and the path is
+    // (batch-file command injection, backslash argument injection, and since 2026-12-05 GHSA-w3gc-668g-rf8f: command injection
+    // when the command is not a plain program name, fixed in 7.1.1); CI, the image and Vercel run on Linux, and the path is
     // test tooling (testcontainers). The fix (7.1.x) was published 2026-11-28, younger than the 14-day rule (AGENTS.md §1.1):
     // bump through overrides once 7.1.2 is 14 days old, then delete this entry.
     packages: ['cross-spawn'],
-    advisory: ['GHSA-ghv9-86vm-4v8m', 'GHSA-m6qr-m48x-3xhh'],
+    advisory: ['GHSA-ghv9-86vm-4v8m', 'GHSA-m6qr-m48x-3xhh', 'GHSA-w3gc-668g-rf8f'],
     reason: 'unreachable: Windows-only, test tooling on Linux; fix release younger than 14 days',
     expires: '2026-12-14'
   }
