@@ -1,0 +1,103 @@
+dish,wine,role,comment,comment_pl
+Bruschetta,Prosecco,primary,Light bubbles and green apple keep stracciatella and pesto fresh.,Lekkie bąbelki i zielone jabłko odświeżają stracciatellę i pesto.
+Bruschetta,Il Padrino Edizione Limitata Bianco,alternative,Vermentino's herbs echo the basil; a saline finish for the tomatoes.,"Zioła Vermentino powtarzają bazylię, słony finisz pasuje do pomidorów."
+Tartare Di Manzo,Chianti Classico,primary,Sangiovese's acidity and sour cherry lift raw beef and pickled mushrooms.,Kwasowość i wiśnia Sangiovese podkreślają surową wołowinę i marynowane grzyby.
+Tartare Di Manzo,Rose,alternative,"Rosé Champagne: red fruit for the beef, bubbles for the leek mayo.","Różowy szampan: czerwone owoce do wołowiny, bąbelki do majonezu z porem."
+Burrata,Lugana Novacorte,primary,Almond and white flowers with creamy burrata; fresh enough for the tomato jam.,"Migdał i białe kwiaty do kremowej burraty, dość świeżości na dżem pomidorowy."
+Burrata,Prosecco Premium DOC,alternative,Soft bubbles cleanse the cream between bites.,Delikatne bąbelki oczyszczają kremowość między kęsami.
+Carpaccio,Chianti Classico,primary,"Classic Tuscan match: cherry and herbs with beef, truffle and pecorino.","Klasyka Toskanii: wiśnia i zioła do wołowiny, trufli i pecorino."
+Carpaccio,Pecorino Terre d'Abruzzo,alternative,A mineral white for those who prefer white with capers and rocket.,"Mineralne białe dla tych, którzy wolą białe do kaparów i rukoli."
+Mule,Il Padrino Edizione Limitata Bianco,primary,Sicilian Vermentino: citrus and sea salt for mussels and olives.,Sycylijskie Vermentino: cytrusy i morska sól do małży i oliwek.
+Mule,Pecorino Terre d'Abruzzo,alternative,"Fresh and mineral, it cuts the butter sauce.","Świeże i mineralne, równoważy sos maślany."
+Scampi,Lugana Novacorte,primary,"Round yet crisp: matches butter and prawns, calm with the chilli.","Krągła, a rześka: pasuje do masła i krewetek, spokojna przy chili."
+Scampi,Traminer Aromatico,alternative,Aromatic lychee and spice soften the chilli heat.,Aromatyczne liczi i przyprawy łagodzą ostrość chili.
+Tagliere Di Formaggi E Salumi,Chianti Classico,primary,"Acidity and gentle tannin for aged cheese, ham and salami.","Kwasowość i łagodne taniny do dojrzałych serów, szynki i salami."
+Tagliere Di Formaggi E Salumi,Cordon Rouge,alternative,"Champagne and salumi: bubbles cut the fat, salt meets brioche.","Szampan i wędliny: bąbelki przecinają tłuszcz, sól spotyka brioszkę."
+Di Pomodori,Il Padrino Edizione Limitata Bianco,primary,"Herbal Vermentino with tomato and pesto, fresh against the cream.","Ziołowe Vermentino do pomidorów i pesto, świeże przy kremowości."
+Di Pomodori,Prosecco,alternative,A light glass of Prosecco for a light soup.,Lekkie Prosecco do lekkiej zupy.
+Di Boletus,Toscana Bianco,primary,Round Viognier blend meets the velvety porcini cream.,Krągły kupaż z Viognier dorównuje aksamitnemu kremowi z borowików.
+Di Boletus,Chianti Classico,alternative,For red lovers: Sangiovese's earthiness loves porcini.,Dla miłośników czerwonego: ziemistość Sangiovese lubi borowiki.
+Di Pesce,Il Padrino Edizione Limitata Bianco,primary,Citrus and herbs for seafood; enough freshness for the spicy broth.,"Cytrusy i zioła do owoców morza, dość świeżości na ostry wywar."
+Di Pesce,Rose,alternative,Rosé Champagne holds up to tomato and spice.,Różowy szampan radzi sobie z pomidorem i ostrością.
+Gederulle,Sauvignon Blanc,primary,"Goat cheese and Sauvignon Blanc: a textbook pair, gooseberry for the beetroot.","Kozi ser i Sauvignon Blanc to para z podręcznika, agrest do buraka."
+Gederulle,Rose,alternative,"Red fruit and bubbles for beetroot, walnuts and honey.","Czerwone owoce i bąbelki do buraka, orzechów i miodu."
+Pollo,Manzanos Blanco,primary,"Round Rioja white for grilled chicken, bacon and anchovy dressing.","Krągłe białe Rioja do grillowanego kurczaka, boczku i sosu z anchois."
+Pollo,Pecorino Terre d'Abruzzo,alternative,"Mineral and fresh, it handles parmesan and anchovy.","Mineralne i świeże, radzi sobie z parmezanem i anchois."
+Gamberi,Traminer Aromatico,primary,Lychee and rose petals meet mango and honey mustard.,Liczi i płatki róży spotykają mango i musztardę miodową.
+Gamberi,Sauvignon Blanc,alternative,Vivid acidity for prawns and rocket.,Żywa kwasowość do krewetek i rukoli.
+Aglio E Olio,Pecorino Terre d'Abruzzo,primary,"Abruzzo with Rome: a mineral white for garlic, olive oil and pecorino.","Abruzja z Rzymem: mineralne białe do czosnku, oliwy i pecorino."
+Aglio E Olio,Il Padrino Edizione Limitata Bianco,alternative,Light Vermentino keeps the peperoncino in check.,Lekkie Vermentino trzyma peperoncino w ryzach.
+Cacio E Pepe,Pecorino Terre d'Abruzzo,primary,Pecorino with pecorino: fresh acidity against cheese and black pepper.,Pecorino do pecorino: świeża kwasowość na ser i czarny pieprz.
+Cacio E Pepe,Cordon Rouge,alternative,Champagne bubbles cut the rich cheese sauce.,Bąbelki szampana przecinają bogaty sos serowy.
+Carbonara,Lugana Novacorte,primary,"Lugana's fullness for egg yolk and guanciale, freshness for the fat.","Pełnia Lugany do żółtka i guanciale, świeżość na tłuszcz."
+Carbonara,Cordon Rouge,alternative,A brut Champagne cleans the palate after each forkful.,Szampan brut oczyszcza podniebienie po każdym kęsie.
+Bolognese Ragu,Chianti Classico,primary,Tuscan red for a slow ragù: cherry and acidity for tomato and beef.,Toskańskie czerwone do ragù: wiśnia i kwasowość do pomidorów i wołowiny.
+Bolognese Ragu,Il Padrino Edizione Limitata Rosso,alternative,"Soft, ripe Apulian red for sausage and braised beef.","Miękkie, dojrzałe czerwone z Apulii do kiełbasy i duszonej wołowiny."
+Lasagne,Toscana Bianco,primary,"A round white for béchamel and gorgonzola, apricot for sun-dried tomato.","Krągłe białe do beszamelu i gorgonzoli, morela do suszonych pomidorów."
+Lasagne,Il Padrino Edizione Limitata Rosso,alternative,Soft tannin and ripe fruit if you prefer red.,"Miękkie taniny i dojrzały owoc, jeśli wolisz czerwone."
+Pappardelle Pollo,Lugana Novacorte,primary,Almond notes meet almonds; enough body for the cream sauce.,"Nuty migdała spotykają migdały, dość ciała na sos śmietanowy."
+Pappardelle Pollo,Toscana Bianco,alternative,"Rounder and floral, for gorgonzola and cream.","Krąglejsze i kwiatowe, do gorgonzoli i śmietany."
+Gnocchi,Manzanos Blanco,primary,"Viura and Chardonnay: round for gorgonzola, fresh for sweet pepper.","Viura i Chardonnay: krągłe do gorgonzoli, świeże do słodkiej papryki."
+Gnocchi,Il Padrino Edizione Limitata Rosso,alternative,Ripe fruit and soft tannin with chicken and pepper sauce.,Dojrzały owoc i miękkie taniny do kurczaka i sosu paprykowego.
+Tagliolini Cozze,Il Padrino Edizione Limitata Bianco,primary,"Saline Vermentino with mussels, clams and squid ink.","Słone Vermentino do małży, vongole i atramentu kałamarnicy."
+Tagliolini Cozze,Sauvignon Blanc,alternative,Citrus and herbs for parsley and seafood.,Cytrusy i zioła do natki i owoców morza.
+Pistacchio,Lugana Novacorte,primary,"Almond and white flowers with pistachio, burrata and mascarpone.","Migdał i białe kwiaty do pistacji, burraty i mascarpone."
+Pistacchio,Prosecco Premium DOC,alternative,Soft bubbles lighten a creamy pasta.,Delikatne bąbelki rozjaśniają kremowy makaron.
+Risotto Boletus,Chianti Classico,primary,"Earthy Sangiovese for porcini, chestnut and truffle.","Ziemiste Sangiovese do borowików, kasztanów i trufli."
+Risotto Boletus,Toscana Bianco,alternative,A round white for mascarpone and creamy risotto.,Krągłe białe do mascarpone i kremowego risotto.
+Pappardelle Boletus,Manzanos Crianza,primary,Rioja Crianza: oak and cherry with pork loin and porcini.,Rioja Crianza: beczka i wiśnia do schabu i borowików.
+Pappardelle Boletus,Lugana Novacorte,alternative,Fresh and full white for butter sauce and cured yolk.,Świeże i pełne białe do sosu maślanego i peklowanego żółtka.
+Ravioli Tartufo,Toscana Bianco,primary,"Floral, round Tuscan white for truffle and alfredo cream.","Kwiatowe, krągłe toskańskie białe do trufli i sosu alfredo."
+Ravioli Tartufo,Cordon Rouge,alternative,"Champagne and truffle: brioche notes, bubbles for the cream.","Szampan i trufla: nuty brioszki, bąbelki na śmietanę."
+Nero,Sauvignon Blanc,primary,"Vivid acidity for prawn tartare, chilli and garlic.","Żywa kwasowość do tatara z krewetek, chili i czosnku."
+Nero,Prosecco Premium DOC,alternative,Gentle bubbles and fruit soften the heat.,Delikatne bąbelki i owoc łagodzą ostrość.
+Pappardelle Al Tartufo,Toscana Rosso,primary,A structured Tuscan blend for beef tenderloin and truffle cream.,Toskański kupaż z dobrą strukturą do polędwicy i sosu truflowego.
+Pappardelle Al Tartufo,Chianti Classico,alternative,Lighter red with acidity for the cream.,Lżejsze czerwone z kwasowością na śmietanę.
+Filetto Di Pollo,Toscana Bianco,primary,Apricot and body for pumpkin gnocchi and gorgonzola sauce.,Morela i ciało do dyniowych gnocchi i sosu z gorgonzoli.
+Filetto Di Pollo,Il Padrino Edizione Limitata Rosso,alternative,A soft red for chicken supreme and pumpkin.,Miękkie czerwone do suprême z kurczaka i dyni.
+Guance Di Manzo,Uno Malbec,primary,Smooth Malbec for slow-braised cheeks and red wine sauce.,Gładki Malbec do długo duszonych policzków i sosu z czerwonego wina.
+Guance Di Manzo,Pumo Primitivo di Manduria,alternative,"Plum and spice, warm and full for a rich braise.","Śliwka i przyprawy, ciepłe i pełne do bogatego duszenia."
+Scorfano,Lugana Novacorte,primary,"Fresh, almondy Lugana for seared redfish and parsley root.","Świeża, migdałowa Lugana do smażonego karmazyna i pietruszki."
+Scorfano,Cordon Rouge,alternative,Champagne and trout caviar: a festive pair.,Szampan i kawior z pstrąga: odświętna para.
+Manzo,Bourbon Cabernet Sauvignon,primary,Blackcurrant and firm tannin for tenderloin and porcini sauce.,Czarna porzeczka i wyraźne taniny do polędwicy i sosu borowikowego.
+Manzo,Toscana Rosso,alternative,A Tuscan blend with structure and spice for the steak.,Toskański kupaż z dobrą strukturą i przyprawą do steku.
+Margherita,Chianti Classico,primary,"Pizza and Chianti: acidity matches tomato, cherry meets mozzarella.","Pizza i Chianti: kwasowość do pomidora, wiśnia do mozzarelli."
+Margherita,Il Padrino Edizione Limitata Bianco,alternative,A light herbal white for a simple pizza.,"Lekkie, ziołowe białe do prostej pizzy."
+Capricciosa,Il Padrino Edizione Limitata Rosso,primary,"Soft Apulian red for ham, mushrooms and tomato.","Miękkie czerwone z Apulii do szynki, pieczarek i pomidora."
+Capricciosa,Chianti Classico,alternative,Brighter red with acidity for the tomato sauce.,Żywsze czerwone z kwasowością do sosu pomidorowego.
+Spinaci,Il Padrino Edizione Limitata Rosso,primary,"Ripe fruit for sun-dried tomato and red onion, gentle with gorgonzola.","Dojrzały owoc do suszonych pomidorów i cebuli, łagodny przy gorgonzoli."
+Spinaci,Toscana Bianco,alternative,A round white for gorgonzola and spinach.,Krągłe białe do gorgonzoli i szpinaku.
+Barbabietola,Sauvignon Blanc,primary,Goat cheese loves Sauvignon Blanc; acidity for beetroot and balsamic.,"Kozi ser lubi Sauvignon Blanc, kwasowość do buraka i balsamico."
+Barbabietola,Rose,alternative,Rosé Champagne: red fruit for beetroot and walnuts.,Różowy szampan: czerwone owoce do buraka i orzechów.
+Quattro Formaggi,Lugana Novacorte,primary,"Fresh and full: enough body for four cheeses, acidity to stay light.","Świeża i pełna: dość ciała na cztery sery, kwasowość dla lekkości."
+Quattro Formaggi,Cordon Rouge,alternative,Champagne bubbles and truffle primosale.,Bąbelki szampana i truflowy primosale.
+Salame,Chianti Classico,primary,"Moderate, fresh red that does not fuel the jalapeño heat.","Umiarkowane, świeże czerwone, które nie podsyca ostrości jalapeño."
+Salame,Traminer Aromatico,alternative,Aromatic white to cool down spicy salami.,"Aromatyczne białe, które chłodzi ostre salami."
+Nduja,Il Padrino Edizione Limitata Rosso,primary,Southern Italy together: ripe Apulian fruit with spicy Calabrian nduja.,Południe Włoch razem: dojrzały owoc Apulii i ostra kalabryjska nduja.
+Nduja,Traminer Aromatico,alternative,"Lychee and spice calm the heat, ricotta meets round fruit.","Liczi i przyprawy łagodzą ostrość, ricotta spotyka krągły owoc."
+Pepperoni,Pumo Primitivo di Manduria,primary,"Jammy Primitivo for honey, sweet pepper and pepperoni.","Konfiturowe Primitivo do miodu, słodkiej papryki i pepperoni."
+Pepperoni,Ice Extra,alternative,"A rounder, fruitier Champagne for honey and stracciatella.","Krąglejszy, owocowy szampan do miodu i stracciatelli."
+Crudo,Rose,primary,"Rosé Champagne and prosciutto: red fruit for the ham, bubbles for the salt.","Różowy szampan i prosciutto: czerwone owoce do szynki, bąbelki na sól."
+Crudo,Il Padrino Edizione Limitata Bianco,alternative,Herbal Vermentino for rocket and parmesan.,Ziołowe Vermentino do rukoli i parmezanu.
+Macellaio,Manzanos Crianza,primary,"Rioja Crianza for lardo, salami and sausage: cherry, vanilla, structure.","Rioja Crianza do lardo, salami i kiełbasy: wiśnia, wanilia, struktura."
+Macellaio,Pumo Primitivo di Manduria,alternative,Plum and jam for chilli jam and cured pork.,Śliwka i konfitura do dżemu chili i wędlin.
+Calzone,Pecorino Terre d'Abruzzo,primary,Artichokes need a white: mineral Pecorino for ricotta and salami.,Karczochy wymagają białego: mineralne Pecorino do ricotty i salami.
+Calzone,Il Padrino Edizione Limitata Rosso,alternative,A soft red if you prefer red with spicy salami.,"Miękkie czerwone, jeśli wolisz czerwone do ostrego salami."
+Boletus,Chianti Classico,primary,"Earthy Sangiovese for porcini, pork loin and truffle oil.","Ziemiste Sangiovese do borowików, schabu i oleju truflowego."
+Boletus,Toscana Bianco,alternative,Round white for the cream sauce.,Krągłe białe do sosu śmietanowego.
+Gelato Italiano,Ice Extra,primary,"The fruitiest Champagne on the list, made for something sweet and cold.","Najbardziej owocowy szampan w karcie, stworzony do słodkiego i zimnego."
+Gelato Italiano,Prosecco,alternative,Light Prosecco with strawberry and fior di latte.,Lekkie Prosecco do truskawki i fior di latte.
+Fondente Al Cioccolato,Rose,primary,Red fruit for the raspberry sauce; the list has no dessert wine.,Czerwone owoce do sosu malinowego; karta nie ma wina deserowego.
+Fondente Al Cioccolato,Pumo Primitivo di Manduria,alternative,"Jammy, warm Primitivo with dark chocolate.","Konfiturowe, ciepłe Primitivo do gorzkiej czekolady."
+Tiramisu,Ice Extra,primary,"A rounder Champagne for mascarpone, coffee and amaretto.","Krąglejszy szampan do mascarpone, kawy i amaretto."
+Tiramisu,Prosecco Premium DOC,alternative,Soft bubbles lighten the cream.,Delikatne bąbelki rozjaśniają krem.
+Cannolo,Ice Extra,primary,"Fruity Champagne for ricotta, pistachio and ice cream.","Owocowy szampan do ricotty, pistacji i lodów."
+Cannolo,Traminer Aromatico,alternative,Rose and lychee aromas meet Sicilian pastry.,Aromaty róży i liczi spotykają sycylijskie ciasto.
+Goose Broth,Manzanos Blanco,primary,"A round, fresh white for a clear goose broth.","Krągłe, świeże białe do klarownego rosołu z gęsi."
+Goose Broth,Chianti Classico,alternative,"A light red with acidity, good with goose.","Lekkie czerwone z kwasowością, dobre do gęsi."
+Goose Pierogi,Manzanos Crianza,primary,"Rioja Crianza for goose and demi-glace, cherry for beetroot.","Rioja Crianza do gęsi i demi-glace, wiśnia do buraka."
+Goose Pierogi,Traminer Aromatico,alternative,"Goose and Traminer, an Alsace classic; spice for apple and beetroot.","Gęś i Traminer, klasyka Alzacji; przyprawy do jabłka i buraka."
+Potato Dumpling With Pulled Goose,Pumo Primitivo di Manduria,primary,Plum and jam for red cabbage and cherry jus.,Śliwka i konfitura do czerwonej kapusty i sosu wiśniowego.
+Potato Dumpling With Pulled Goose,Manzanos Crianza,alternative,"Cherry and oak, a fresher red for goose.","Wiśnia i beczka, świeższe czerwone do gęsi."
+Goose Pizza,Uno Malbec,primary,"Blackberry and violet for blueberries, goose and red cabbage.","Jeżyna i fiołek do borówek, gęsi i czerwonej kapusty."
+Goose Pizza,Il Padrino Edizione Limitata Rosso,alternative,"Soft, ripe red for goose and onion chutney.","Miękkie, dojrzałe czerwone do gęsi i chutneyu cebulowego."

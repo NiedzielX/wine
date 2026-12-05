@@ -21,7 +21,8 @@
     "test": "vitest run --coverage",
     "user:create": "tsx scripts/create-user.ts",
     "restaurant:create": "tsx scripts/create-restaurant.ts",
-    "restaurant:theme": "tsx scripts/set-restaurant-theme.ts"
+    "restaurant:theme": "tsx scripts/set-restaurant-theme.ts",
+    "restaurant:pairings": "tsx scripts/apply-restaurant-pairings.ts"
   },
   "dependencies": {
     "@mikro-orm/core": "7.2.8",
