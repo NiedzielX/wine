@@ -1,6 +1,6 @@
 ---
 started: 2026-12-05 10:44
-ended: 2026-12-05 11:40
+ended: 2026-12-05 10:54
 agent: Claude Code
 spec: .ai/specs/2026-12-05-wine-draft-profiles.md
 outcome: success
