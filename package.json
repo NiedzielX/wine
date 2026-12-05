@@ -38,6 +38,7 @@
     "restaurant:create": "npm run restaurant:create -w @wine-match/db --",
     "restaurant:theme": "npm run restaurant:theme -w @wine-match/db --",
     "restaurant:pairings": "npm run restaurant:pairings -w @wine-match/db --",
+    "demo:il-padrino": "npm run demo:il-padrino -w @wine-match/db --",
     "audit:gate": "node scripts/audit-gate.mjs",
     "secrets:scan": "node scripts/secret-scan.mjs",
     "secrets:scan:history": "node scripts/secret-scan.mjs --history",

@@ -8,7 +8,7 @@
 import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
-import type { MikroORM } from '@mikro-orm/postgresql';
+import type { EntityManager, MikroORM } from '@mikro-orm/postgresql';
 import { DEFAULT_RESTAURANT_SETTINGS, MIN_PASSWORD_LENGTH, validateSlug } from '@wine-match/core';
 import { hashPassword } from '../src/auth/scrypt';
 import { MembershipEntity, RestaurantEntity, UserEntity } from '../src/entities';
@@ -85,7 +85,7 @@ export function parseInput(argv: string[], env: NodeJS.ProcessEnv): Parsed {
   return { input, errors };
 }
 
-type Outcome = { ok: true; accountCreated: boolean } | { ok: false; message: string };
+export type Outcome = { ok: true; accountCreated: boolean } | { ok: false; message: string };
 
 function conflictMessage(constraint: string, input: BootstrapInput): string {
   if (constraint.includes('restaurant_slug')) return `A restaurant with slug "${input.slug}" already exists. Nothing was saved.`;
@@ -97,32 +97,36 @@ function conflictMessage(constraint: string, input: BootstrapInput): string {
   return `A conflicting row already exists (${constraint || 'unique constraint'}). Nothing was saved.`;
 }
 
-async function pendingMigrations(orm: MikroORM): Promise<boolean> {
+export async function pendingMigrations(orm: MikroORM): Promise<boolean> {
   // Do not let the migrator create its own bookkeeping table in a database that was never migrated.
   const rows = (await orm.em.getConnection().execute(`select to_regclass('mikro_orm_migrations') as t`)) as { t: string | null }[];
   if (!rows[0]?.t) return true;
   return (await orm.migrator.getPending()).length > 0;
 }
 
-async function write(orm: MikroORM, input: BootstrapInput, password: string): Promise<Outcome> {
+/** Finds the owner's account, or creates it when the password is long enough (inside the caller's transaction). */
+async function ownerAccount(tx: EntityManager, input: Pick<BootstrapInput, 'ownerEmail' | 'ownerName'>, password: string) {
+  const user = await tx.findOne(UserEntity, { email: input.ownerEmail });
+  if (user) return { user, accountCreated: false };
+  if (password.length < MIN_PASSWORD_LENGTH) return { message: `${passwordMessage} The account ${input.ownerEmail} does not exist yet.` };
+  return { user: tx.create(UserEntity, { id: randomUUID(), email: input.ownerEmail, name: input.ownerName, passwordHash: await hashPassword(password) }), accountCreated: true };
+}
+
+/** Creates the restaurant (status onboarding) and its owner membership in one transaction; the account too when it does not exist. */
+export async function createRestaurant(orm: MikroORM, input: BootstrapInput, password: string): Promise<Outcome> {
   const em = orm.em.fork();
   try {
     return await em.transactional(async (tx): Promise<Outcome> => {
       if (await tx.count(RestaurantEntity, { slug: input.slug })) return { ok: false, message: conflictMessage('restaurant_slug', input) };
-      let user = await tx.findOne(UserEntity, { email: input.ownerEmail });
-      let accountCreated = false;
-      if (user && !input.allowExistingAccount) return { ok: false, message: conflictMessage('app_user_email', input) };
-      if (!user) {
-        if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, message: `${passwordMessage} The account ${input.ownerEmail} does not exist yet.` };
-        user = tx.create(UserEntity, { id: randomUUID(), email: input.ownerEmail, name: input.ownerName, passwordHash: await hashPassword(password) });
-        accountCreated = true;
-      }
+      if (!input.allowExistingAccount && await tx.count(UserEntity, { email: input.ownerEmail })) return { ok: false, message: conflictMessage('app_user_email', input) };
+      const owner = await ownerAccount(tx, input, password);
+      if (!owner.user) return { ok: false, message: owner.message };
       const restaurant = tx.create(RestaurantEntity, {
         id: randomUUID(), slug: input.slug, name: input.name, address: input.address, city: input.city, currency: 'PLN',
         wineDirector: input.wineDirector, settings: { ...DEFAULT_RESTAURANT_SETTINGS }, status: 'onboarding', publishedAt: null
       });
-      tx.create(MembershipEntity, { id: randomUUID(), user, restaurant, role: 'owner' });
-      return { ok: true, accountCreated };
+      tx.create(MembershipEntity, { id: randomUUID(), user: owner.user, restaurant, role: 'owner' });
+      return { ok: true, accountCreated: owner.accountCreated };
     });
   } catch (e) {
     if (e instanceof UniqueConstraintViolationException) {
@@ -131,6 +135,31 @@ async function write(orm: MikroORM, input: BootstrapInput, password: string): Pr
     }
     throw e;
   }
+}
+
+export type OwnerOutcome = { ok: true; accountCreated: boolean; membershipCreated: boolean } | { ok: false; message: string };
+
+/**
+ * For a restaurant that already exists: makes sure the account is its active owner (creates the account and the membership
+ * when missing). An existing membership with another role or a deactivated one is reported, never changed silently.
+ */
+export async function ensureOwner(orm: MikroORM, slug: string, input: Pick<BootstrapInput, 'ownerEmail' | 'ownerName'>, password: string): Promise<OwnerOutcome> {
+  const em = orm.em.fork();
+  return em.transactional(async (tx): Promise<OwnerOutcome> => {
+    const restaurant = await tx.findOne(RestaurantEntity, { slug });
+    if (!restaurant) return { ok: false, message: `No restaurant with slug "${slug}".` };
+    const owner = await ownerAccount(tx, input, password);
+    if (!owner.user) return { ok: false, message: owner.message };
+    const membership = owner.accountCreated ? null : await tx.findOne(MembershipEntity, { restaurant, user: owner.user });
+    if (!membership) {
+      tx.create(MembershipEntity, { id: randomUUID(), user: owner.user, restaurant, role: 'owner' });
+      return { ok: true, accountCreated: owner.accountCreated, membershipCreated: true };
+    }
+    if (membership.role !== 'owner' || membership.status !== 'active') {
+      return { ok: false, message: `The account ${input.ownerEmail} is a ${membership.status} ${membership.role} of "${slug}", not an active owner. Change it on the Team screen first. Nothing was saved.` };
+    }
+    return { ok: true, accountCreated: false, membershipCreated: false };
+  });
 }
 
 /** Never lets a secret reach the output, whatever the driver put into its message. */
@@ -154,8 +183,8 @@ export async function run(argv: string[], env: NodeJS.ProcessEnv, deps: Bootstra
       console.error('Error: Pending migrations: run npm run db:migrate first.');
       return 1;
     }
-    // The flag is not an excuse to skip the password when the account has to be created: `write` re-checks it there.
-    const outcome = await write(orm, input, env.USER_PASSWORD ?? '');
+    // The flag is not an excuse to skip the password when the account has to be created: `createRestaurant` re-checks it there.
+    const outcome = await createRestaurant(orm, input, env.USER_PASSWORD ?? '');
     if (!outcome.ok) {
       console.error(`Error: ${outcome.message}`);
       return 1;
