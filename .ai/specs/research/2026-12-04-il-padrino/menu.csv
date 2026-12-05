@@ -1,52 +1,52 @@
-category,name,description,price
-Starters,Bruschetta,"Straciatella, pomidory, orzechy pini, pesto bazyliowe, krem balsamiczny, handmade focaccia",36
-Starters,Tartare Di Manzo,"Tatar wołowy, jajko przepiórcze, marynowane podgrzybki, cebulka borettane, majonez porowy, handmade focaccia",58
-Starters,Burrata,"Ser burrata, orzechy pinii, konfitura z pieczonych pomidorów pelati, pesto bazyliowe, krem balsamiczny, handmade focaccia",59
-Starters,Carpaccio,"Cienkie plastry wołowiny, świeża trufla, kapary, rukola, orzechy pinii, pecorino romano, handmade focaccia",69
-Starters,Mule,"Mule w sosie maślano-winnym, oliwki giganti, karczochy, pomidorki koktajlowe, natka, handmade fcaccia",69
-Starters,Scampi,"KREWETKI (12 szt.), W SOSIE MAŚLANO-WINNYM, OLIWKI GIGANTI, POMIDORKI KOKTAJLOWE, CHILLI, NATKA, HANDMADE FOCACCIA",76
-Starters,Tagliere Di Formaggi E Salumi,Deska selekcjonowanych serów i wędlin włoskich,114
-Starters,Di Pomodori,"Krem z pomidorów pelati, straciatella, pesto bazyliowe",36
-Starters,Di Boletus,"Krem z borowika, groszek ptysiowy",39
-Starters,Di Pesce,"Pikantny bulion pomidorowy z owocami morza (krewetki, krewetka black tiger, mule, mięso małży), handmade focaccia",67
-Starters,Gederulle,"Mix sałat, ser kozi, pieczone buraki, orzechy włoskie, sos miodowy, krem balsamiczy, handmade focaccia",56
-Starters,Pollo,"Mix sałat, grillowany filet z kurczaka, pomidorki koktajlowe, chips z boczku, grzanki czosnkowe, parmezan, sos anchois",58
-Starters,Gamberi,"Krewetki, rukola, pomidorki confit, czerwona cebula, mango, sos musztardowo-miodowy, handmade focaccia",59
-Mains,Aglio E Olio,"Makaron spaghetti, peperoncino, czosnek, oliwa, pecorino romano",39
-Mains,Cacio E Pepe,"Makaron spaghetti, mielony pieprz, pecorino romano",48
-Mains,Carbonara,"Makaron paccheri, guanciale, żółtko jajka, pecorino romano",58
-Mains,Bolognese Ragu,"Makaron pappardelle, duszona wołowina, salsiccia veneta, marchew, sos z pomidorów pelati, pecorino romano",59
-Mains,Lasagne,"Lasagne, szpinak, suszone pomidory, gorgonzola, parmezan, sos beszamelowy",59
-Mains,Pappardelle Pollo,"Makaron pappardelle, kurczak filet, szpinak, migdały, gorgonzola, pecorino romano, sos śmietanowy",62
-Mains,Gnocchi,"Gnocchi, kurczak filet, gorgonzola, sos paprykowy, chips z parmezanu",64
-Mains,Tagliolini Cozze,"Makaron tagliolini nero di sepia, mule, mięso małży, pomidorki koktajlowe, natka, pepperoncino, sos maślano-winny",69
-Mains,Pistacchio,"Makaron spaghetti, ser burrata, mascarpone, sos pistacjowy",76
-Mains,Risotto Boletus,"Ryż arborio, mascarpone, polędwica wieprzowa, borowik, kasztany, oliwa truflowa, pecorino romano",82
-Mains,Pappardelle Boletus,"Makaron pappardelle, polędwica wieprzowa, borowik, suszone żółtko, sos maślano-winny, pecorino romano",82
-Mains,Ravioli Tartufo,"Ravioli truflowe, świeżo tarta trufla, sos alfredo na bazie parmezanu",84
-Mains,Nero,"Makaron tagliolini nero di sepia, tatar z krewetki argentyńskiej, krewetka black tiger, pomidorki koktajlowe, chilli, czosnek, sos maślano-winny",84
-Mains,Pappardelle Al Tartufo,"Makaron pappardelle, świeżo tarta trufla, polędwica wołowa, natka, sos śmietanowo-truflowy",139
-Mains,Filetto Di Pollo,"Filet z kurczaka supreme, gnocchi dyniowe, szpinak, sos gorgonzola, chips z dyni",69
-Mains,Guance Di Manzo,"Długo duszone poliki wołowe, kasztany, puree z selera, marchew, dziki brokuł, papcorn z kaszy gryczanej, sos z czerwonego wina, chips z dyni",82
-Mains,Scorfano,"Polędwica z karmazyna, kuskus perłowy, puree z pietruszki, szpinak, kawior z pstrąga",89
-Mains,Manzo,"Stek z polędwicy wołowej (200g), ziemniaki opalane, mus z marchwi, dziki brokuł, sos z borowika",169
-Mains,Margherita,"Fior di latte, parmezan, sos z pomidorów pelati",36
-Mains,Capricciosa,"Fior di latte, szynka cotto, pieczarki, sos z pomidorów pelati",42
-Mains,Spinaci,"Fior di latte, gorgonzola, suszone pomidory, szpinak, czerwona cebula, prażone ziarna słonecznika, sos z pomidorów pelati",52
-Mains,Barbabietola,"Fior di latte, ser kozi, pieczone buraki, rukola, orzechy włoskie, sos z pomidorów pelati, krem balsamiczny",52
-Mains,Quattro Formaggi,"Fior di latte, primosale truflowy, provola, parmezan, sos z pomidorów pelati",54
-Mains,Salame,"Fior di latte, salami spianata piccante, papryka jalapeno, sos z pomidorów pelati",58
-Mains,Nduja,"Fior di latte, ricotta, nduja, pomidorki confit, szczypior, chutney z czerwonej cebuli, sos z pomidorów pelati",59
-Mains,Pepperoni,"Fior di latte, salami pepperoni, straciatella, miód, sos paprykowy",59
-Mains,Crudo,"Fior di latte, parmezan, prosciutto crudo, pomidorki koktajlowe, rukola, sos z pomidorów pelati",62
-Mains,Macellaio,"Fior di latte, parmezan, lardo, salami napoli dolce, salsiccia piccante abruzzese, dżem z chili, sos z pomidorów pelati",62
-Mains,Calzone,"Fior di latte, ricotta, salami spianata picante, karczochy, chutney z czerwonej cebuli, sos z pomidorów pelati",64
-Mains,Boletus,"Fior di latte, polędwica wieprzowa, borowik, szpinak, oliwa truflowa, sos śmietanowy, puder z pietruszki",64
-Desserts,Gelato Italiano,"Lody włoskie w wafelku: fior di latte, fragola, pistacchio, cioccolato",14
-Desserts,Fondente Al Cioccolato,"Fondant czekoladowy, sos malinowy, puder z hibiskusa",36
-Desserts,Tiramisu,"Biszkopty savoiardi w likierze amaretto i kawie, krem mascarpone na bazie żółtek",36
-Desserts,Cannolo,"Sycylijska rurka z kremem na bazie owczego sera ricotta i pistacji, lody fior di latte",36
-Starters,Bulion Z Gęsiny,"Bulion z gęsiny, lane kluski, natka",39
-Mains,Pierogi Z Gęsiną,"Pierogi z farszem z gęsi, mus z buraka, jabłko, chips z topinamburu, sos demi-glace",74
-Mains,Pyza Z Szarpaną Gęsiną,"Pyza, szarpana gęsina, mus z modrej kapusty, piklowana rzodkiew, chips z dyni, sos demi-glace na bazie wiśniówki",94
-Mains,Pizza Z Gęsiną,"Mozzarella, szarpana gęsina, chutney z czerwonej cebuli, borówka, chips z dyni, sos z modrej kapusty",68
+category,name,description,price,name_pl,description_pl
+Starters,Bruschetta,"Stracciatella cheese, tomatoes, pine nuts, basil pesto, balsamic cream, handmade focaccia",36,Bruschetta,"Stracciatella, pomidory, orzechy pini, pesto bazyliowe, krem balsamiczny, handmade focaccia"
+Starters,Tartare Di Manzo,"Beef tartare, quail egg, pickled bay bolete mushrooms, borettane onions, leek mayo, handmade focaccia",58,Tartare Di Manzo,"Tatar wołowy, jajko przepiórcze, marynowane podgrzybki, cebulka borettane, majonez porowy, handmade focaccia"
+Starters,Burrata,"Burrata cheese, pine nuts, roasted pelati tomato jam, basil pesto, balsamic cream, handmade focaccia",59,Burrata,"Ser burrata, orzechy pinii, konfitura z pieczonych pomidorów pelati, pesto bazyliowe, krem balsamiczny, handmade focaccia"
+Starters,Carpaccio,"Raw thin slices of beef, fresh truffle, capers, rocket, pine nuts, pecorino romano, handmade focaccia",69,Carpaccio,"Cienkie plastry wołowiny, świeża trufla, kapary, rukola, orzechy pinii, pecorino romano, handmade focaccia"
+Starters,Mule,"Mussels in a butter and white wine sauce, giganti olives, artichokes, cherry tomatoes, parsley, handmade focaccia",69,Mule,"Mule w sosie maślano-winnym, oliwki giganti, karczochy, pomidorki koktajlowe, natka, handmade focaccia"
+Starters,Scampi,"Prawns (12 pcs) in a butter and white wine sauce, giganti olives, cherry tomatoes, chilli, parsley, handmade focaccia",76,Scampi,"Krewetki (12 szt.), w sosie maślano-winnym, oliwki giganti, pomidorki koktajlowe, chilli, natka, handmade focaccia"
+Starters,Tagliere Di Formaggi E Salumi,A board of selected Italian cheese and cured ham and salami,114,Tagliere Di Formaggi E Salumi,Deska selekcjonowanych serów i wędlin włoskich
+Starters,Di Pomodori,"Cream of pelati tomato soup, stracciatella cheese, basil pesto",36,Di Pomodori,"Krem z pomidorów pelati, stracciatella, pesto bazyliowe"
+Starters,Di Boletus,"Cream of porcini mushroom soup, soup croutons",39,Di Boletus,"Krem z borowika, groszek ptysiowy"
+Starters,Di Pesce,"Spicy tomato broth with seafood (prawns, black tiger prawn, mussels, clam meat), handmade focaccia",67,Di Pesce,"Pikantny bulion pomidorowy z owocami morza (krewetki, krewetka black tiger, mule, mięso małży), handmade focaccia"
+Starters,Gederulle,"Mixed salad, goat cheese, roasted beetroot, walnuts, honey dressing, balsamic cream, handmade focaccia",56,Gederulle,"Mix sałat, ser kozi, pieczone buraki, orzechy włoskie, sos miodowy, krem balsamiczny, handmade focaccia"
+Starters,Pollo,"Mixed salad, grilled chicken fillet, cherry tomatoes, bacon crisps, garlic croutons, parmesan, anchovy dressing",58,Pollo,"Mix sałat, grillowany filet z kurczaka, pomidorki koktajlowe, chips z boczku, grzanki czosnkowe, parmezan, sos anchois"
+Starters,Gamberi,"Prawns, rocket, confit cherry tomatoes, red onion, mango, honey mustard dressing, handmade focaccia",59,Gamberi,"Krewetki, rukola, pomidorki confit, czerwona cebula, mango, sos musztardowo-miodowy, handmade focaccia"
+Mains,Aglio E Olio,"Spaghetti, peperoncino, garlic, olive oil, pecorino romano",39,Aglio E Olio,"Makaron spaghetti, peperoncino, czosnek, oliwa, pecorino romano"
+Mains,Cacio E Pepe,"Spaghetti, ground black pepper, pecorino romano cheese",48,Cacio E Pepe,"Makaron spaghetti, mielony pieprz, pecorino romano"
+Mains,Carbonara,"Paccheri pasta, guanciale (cured pork cheek), egg yolk, pecorino romano",58,Carbonara,"Makaron paccheri, guanciale, żółtko jajka, pecorino romano"
+Mains,Bolognese Ragu,"Pappardelle, braised beef, salsiccia veneta sausage, carrot, pelati tomato sauce, pecorino romano",59,Bolognese Ragu,"Makaron pappardelle, duszona wołowina, salsiccia veneta, marchew, sos z pomidorów pelati, pecorino romano"
+Mains,Lasagne,"Baked lasagne, spinach, sun-dried tomatoes, gorgonzola cheese, parmesan, béchamel sauce",59,Lasagne,"Lasagne, szpinak, suszone pomidory, gorgonzola, parmezan, sos beszamelowy"
+Mains,Pappardelle Pollo,"Pappardelle, chicken fillet, spinach, almonds, gorgonzola, pecorino romano, cream sauce",62,Pappardelle Pollo,"Makaron pappardelle, kurczak filet, szpinak, migdały, gorgonzola, pecorino romano, sos śmietanowy"
+Mains,Gnocchi,"Gnocchi, chicken fillet, gorgonzola, sweet pepper sauce, parmesan crisps",64,Gnocchi,"Gnocchi, kurczak filet, gorgonzola, sos paprykowy, chips z parmezanu"
+Mains,Tagliolini Cozze,"Squid ink tagliolini, mussels, clam meat, cherry tomatoes, parsley, peperoncino, butter and white wine sauce",69,Tagliolini Cozze,"Makaron tagliolini nero di sepia, mule, mięso małży, pomidorki koktajlowe, natka, pepperoncino, sos maślano-winny"
+Mains,Pistacchio,"Spaghetti, burrata cheese, mascarpone, pistachio sauce",76,Pistacchio,"Makaron spaghetti, ser burrata, mascarpone, sos pistacjowy"
+Mains,Risotto Boletus,"Arborio risotto, mascarpone, pork loin, porcini mushroom, chestnuts, truffle oil, pecorino romano",82,Risotto Boletus,"Ryż arborio, mascarpone, polędwica wieprzowa, borowik, kasztany, oliwa truflowa, pecorino romano"
+Mains,Pappardelle Boletus,"Pappardelle, pork loin, porcini mushroom, cured egg yolk, butter and white wine sauce, pecorino romano",82,Pappardelle Boletus,"Makaron pappardelle, polędwica wieprzowa, borowik, suszone żółtko, sos maślano-winny, pecorino romano"
+Mains,Ravioli Tartufo,"Truffle ravioli, freshly grated truffle, parmesan alfredo cream sauce",84,Ravioli Tartufo,"Ravioli truflowe, świeżo tarta trufla, sos alfredo na bazie parmezanu"
+Mains,Nero,"Squid ink tagliolini, Argentinian prawn tartare, black tiger prawn, cherry tomatoes, chilli, garlic, butter and white wine sauce",84,Nero,"Makaron tagliolini nero di sepia, tatar z krewetki argentyńskiej, krewetka black tiger, pomidorki koktajlowe, chilli, czosnek, sos maślano-winny"
+Mains,Pappardelle Al Tartufo,"Pappardelle, freshly grated truffle, beef tenderloin, parsley, cream and truffle sauce",139,Pappardelle Al Tartufo,"Makaron pappardelle, świeżo tarta trufla, polędwica wołowa, natka, sos śmietanowo-truflowy"
+Mains,Filetto Di Pollo,"Chicken supreme, pumpkin gnocchi, spinach, gorgonzola sauce, pumpkin crisps",69,Filetto Di Pollo,"Filet z kurczaka supreme, gnocchi dyniowe, szpinak, sos gorgonzola, chips z dyni"
+Mains,Guance Di Manzo,"Slow braised beef cheeks, chestnuts, celeriac purée, carrot, wild broccoli, buckwheat popcorn, red wine sauce, pumpkin crisps",82,Guance Di Manzo,"Długo duszone poliki wołowe, kasztany, puree z selera, marchew, dziki brokuł, popcorn z kaszy gryczanej, sos z czerwonego wina, chips z dyni"
+Mains,Scorfano,"Redfish, a sea fish: seared fillet, pearl couscous, parsley root purée, spinach, trout caviar",89,Scorfano,"Polędwica z karmazyna, kuskus perłowy, puree z pietruszki, szpinak, kawior z pstrąga"
+Mains,Manzo,"Beef tenderloin steak (200 g), charred potatoes, carrot purée, wild broccoli, porcini mushroom sauce",169,Manzo,"Stek z polędwicy wołowej (200g), ziemniaki opalane, mus z marchwi, dziki brokuł, sos z borowika"
+Mains,Margherita,"Pizza: fior di latte mozzarella, parmesan, pelati tomato sauce",36,Margherita,"Fior di latte, parmezan, sos z pomidorów pelati"
+Mains,Capricciosa,"Pizza: fior di latte mozzarella, cotto ham, mushrooms, pelati tomato sauce",42,Capricciosa,"Fior di latte, szynka cotto, pieczarki, sos z pomidorów pelati"
+Mains,Spinaci,"Pizza: fior di latte mozzarella, gorgonzola cheese, sun-dried tomatoes, spinach, red onion, toasted sunflower seeds, pelati tomato sauce",52,Spinaci,"Fior di latte, gorgonzola, suszone pomidory, szpinak, czerwona cebula, prażone ziarna słonecznika, sos z pomidorów pelati"
+Mains,Barbabietola,"Pizza: fior di latte mozzarella, goat cheese, roasted beetroot, rocket, walnuts, pelati tomato sauce, balsamic cream",52,Barbabietola,"Fior di latte, ser kozi, pieczone buraki, rukola, orzechy włoskie, sos z pomidorów pelati, krem balsamiczny"
+Mains,Quattro Formaggi,"Pizza with four cheeses: fior di latte mozzarella, truffle primosale, provola, parmesan, pelati tomato sauce",54,Quattro Formaggi,"Fior di latte, primosale truflowy, provola, parmezan, sos z pomidorów pelati"
+Mains,Salame,"Pizza: fior di latte mozzarella, spicy spianata pork salami, jalapeño pepper, pelati tomato sauce",58,Salame,"Fior di latte, salami spianata piccante, papryka jalapeno, sos z pomidorów pelati"
+Mains,Nduja,"Pizza: fior di latte mozzarella, ricotta, spicy pork nduja, confit cherry tomatoes, chives, red onion chutney, pelati tomato sauce",59,Nduja,"Fior di latte, ricotta, nduja, pomidorki confit, szczypior, chutney z czerwonej cebuli, sos z pomidorów pelati"
+Mains,Pepperoni,"Pizza: fior di latte mozzarella, pork pepperoni salami, stracciatella, honey, sweet pepper sauce",59,Pepperoni,"Fior di latte, salami pepperoni, stracciatella, miód, sos paprykowy"
+Mains,Crudo,"Pizza: fior di latte mozzarella, parmesan, prosciutto crudo (cured ham), cherry tomatoes, rocket, pelati tomato sauce",62,Crudo,"Fior di latte, parmezan, prosciutto crudo, pomidorki koktajlowe, rukola, sos z pomidorów pelati"
+Mains,Macellaio,"Pizza: fior di latte mozzarella, parmesan, lardo, napoli dolce salami, spicy abruzzese pork sausage, chilli jam, pelati tomato sauce",62,Macellaio,"Fior di latte, parmezan, lardo, salami napoli dolce, salsiccia piccante abruzzese, dżem z chili, sos z pomidorów pelati"
+Mains,Calzone,"Folded baked pizza: fior di latte mozzarella, ricotta, spicy spianata pork salami, artichokes, red onion chutney, pelati tomato sauce",64,Calzone,"Fior di latte, ricotta, salami spianata piccante, karczochy, chutney z czerwonej cebuli, sos z pomidorów pelati"
+Mains,Boletus,"Pizza: fior di latte mozzarella, pork loin, porcini mushroom, spinach, truffle oil, cream sauce, parsley powder",64,Boletus,"Fior di latte, polędwica wieprzowa, borowik, szpinak, oliwa truflowa, sos śmietanowy, puder z pietruszki"
+Desserts,Gelato Italiano,"Italian ice cream in a cone: fior di latte, strawberry, pistachio, chocolate",14,Gelato Italiano,"Lody włoskie w wafelku: fior di latte, fragola, pistacchio, cioccolato"
+Desserts,Fondente Al Cioccolato,"Chocolate fondant, raspberry sauce, hibiscus powder",36,Fondente Al Cioccolato,"Fondant czekoladowy, sos malinowy, puder z hibiskusa"
+Desserts,Tiramisu,"Savoiardi biscuits soaked in amaretto and coffee, mascarpone and egg yolk cream",36,Tiramisu,"Biszkopty savoiardi w likierze amaretto i kawie, krem mascarpone na bazie żółtek"
+Desserts,Cannolo,"Sicilian pastry tube with sheep's ricotta and pistachio cream, fior di latte ice cream",36,Cannolo,"Sycylijska rurka z kremem na bazie owczego sera ricotta i pistacji, lody fior di latte"
+Starters,Goose Broth,"Goose broth, egg drop noodles, parsley",39,Bulion z gęsiny,"Bulion z gęsiny, lane kluski, natka"
+Mains,Goose Pierogi,"Pierogi filled with goose, beetroot purée, apple, Jerusalem artichoke crisps, demi-glace jus",74,Pierogi z gęsiną,"Pierogi z farszem z gęsi, mus z buraka, jabłko, chips z topinamburu, sos demi-glace"
+Mains,Potato Dumpling With Pulled Goose,"Potato dumpling, pulled goose, red cabbage purée, pickled radish, pumpkin crisps, cherry liqueur demi-glace jus",94,Pyza z szarpaną gęsiną,"Pyza, szarpana gęsina, mus z modrej kapusty, piklowana rzodkiew, chips z dyni, sos demi-glace na bazie wiśniówki"
+Mains,Goose Pizza,"Mozzarella, pulled goose, red onion chutney, blueberries, pumpkin crisps, red cabbage sauce",68,Pizza z gęsiną,"Mozzarella, szarpana gęsina, chutney z czerwonej cebuli, borówka, chips z dyni, sos z modrej kapusty"

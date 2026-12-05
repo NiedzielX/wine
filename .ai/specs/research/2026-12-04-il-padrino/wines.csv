@@ -1,20 +1,20 @@
-producer,wine,vintage,region,country,grape,style,glass price,bottle price
-Andrea Bocelli,Prosecco Premium DOC,,,Włochy,Glera,sparkling,,199
-Il Padrino (selekcja),Prosecco,,,Włochy,Glera,sparkling,35,96
-G.H. Mumm,Cordon Rouge,,Szampania,Francja,,sparkling,,299
-G.H. Mumm,Ice Extra,,Szampania,Francja,,sparkling,,299
-G.H. Mumm,Rose,,Szampania,Francja,,sparkling,,399
-Il Padrino (selekcja),Il Padrino Edizione Limitata Bianco,,Sycylia,Włochy,Vermentino,white,24,109
-Il Padrino (selekcja),Pecorino Terre d'Abruzzo,,Abruzja,Włochy,Pecorino,white,26,119
-Reguta,Traminer Aromatico,,Friuli,Włochy,Traminer Aromatico,white,29,129
-Bodegas Manzanos,Manzanos Blanco,,Rioja,Hiszpania,"Viura, Chardonnay",white,32,139
-Johnson Estate,Sauvignon Blanc,,Marlborough,Nowa Zelandia,Sauvignon Blanc,white,35,149
-Il Padrino (selekcja),Lugana Novacorte,,Veneto,Włochy,Trebbiano di Lugana,white,39,169
-Winnica Andrea Bocelli,Toscana Bianco,,Toskania,Włochy,"Viognier, Vermentino",white,,199
-Il Padrino (selekcja),Il Padrino Edizione Limitata Rosso,,Apulia,Włochy,"Negroamaro, Primitivo",red,24,109
-Il Padrino (selekcja),Pumo Primitivo di Manduria,,Apulia,Włochy,Primitivo,red,26,119
-Bodegas Manzanos,Manzanos Crianza,,Rioja,Hiszpania,"Tempranillo, Graciano, Garnacha",red,36,159
-Il Padrino (selekcja),Chianti Classico,,Toskania,Włochy,"Sangiovese, Canaiolo Nero",red,39,169
-Aresan,Bourbon Cabernet Sauvignon,,Castilla-La Mancha,Hiszpania,Cabernet Sauvignon,red,39,169
-Antigal,Uno Malbec,,Mendoza,Argentyna,Malbec,red,45,199
-Winnica Andrea Bocelli,Toscana Rosso,,Toskania,Włochy,"Sangiovese, Merlot, Syrah, Cabernet Sauvignon",red,,199
+producer,wine,vintage,region,country,grape,style,glass price,bottle price,region_pl,country_pl,tasting_note_en,tasting_note_pl
+Andrea Bocelli,Prosecco Premium DOC,,,Italy,Glera,sparkling,,199,,Włochy,"Fresh, light sparkling wine from Glera: green apple, pear, soft bubbles.","Świeże, lekkie wino musujące z Glery: zielone jabłko, gruszka, delikatne bąbelki."
+Il Padrino (selekcja),Prosecco,,,Italy,Glera,sparkling,35,96,,Włochy,"Fresh, light sparkling wine from Glera: green apple, pear, soft bubbles.","Świeże, lekkie wino musujące z Glery: zielone jabłko, gruszka, delikatne bąbelki."
+G.H. Mumm,Cordon Rouge,,Champagne,France,,sparkling,,299,Szampania,Francja,"Champagne brut: crisp, citrus and brioche, fine bubbles.","Szampan brut: rześki, cytrusy i brioszka, drobne bąbelki."
+G.H. Mumm,Ice Extra,,Champagne,France,,sparkling,,299,Szampania,Francja,Champagne made to be served over ice: rounder and fruitier than brut.,Szampan do podawania z lodem: łagodniejszy i bardziej owocowy niż brut.
+G.H. Mumm,Rose,,Champagne,France,,sparkling,,399,Szampania,Francja,"Rosé Champagne: red berries, fresh and dry.","Szampan różowy: czerwone owoce, świeży i wytrawny."
+Il Padrino (selekcja),Il Padrino Edizione Limitata Bianco,,Sicily,Italy,Vermentino,white,24,109,Sycylia,Włochy,"Sicilian Vermentino: citrus, herbs, a light saline finish.","Sycylijskie Vermentino: cytrusy, zioła, lekko słony finisz."
+Il Padrino (selekcja),Pecorino Terre d'Abruzzo,,Abruzzo,Italy,Pecorino,white,26,119,Abruzja,Włochy,"Pecorino from Abruzzo: fresh, mineral, yellow fruit.","Pecorino z Abruzji: świeże, mineralne, żółte owoce."
+Reguta,Traminer Aromatico,,Friuli,Italy,Traminer Aromatico,white,29,129,Friuli,Włochy,"Aromatic white: rose petals, lychee, spice.","Aromatyczne białe: płatki róży, liczi, przyprawy."
+Bodegas Manzanos,Manzanos Blanco,,Rioja,Spain,"Viura, Chardonnay",white,32,139,Rioja,Hiszpania,"Rioja white from Viura and Chardonnay: fresh, round, white fruit.","Białe Rioja z Viury i Chardonnay: świeże, krągłe, białe owoce."
+Johnson Estate,Sauvignon Blanc,,Marlborough,New Zealand,Sauvignon Blanc,white,35,149,Marlborough,Nowa Zelandia,"Marlborough Sauvignon Blanc: vivid acidity, gooseberry, citrus, fresh herbs.","Sauvignon Blanc z Marlborough: żywa kwasowość, agrest, cytrusy, świeże zioła."
+Il Padrino (selekcja),Lugana Novacorte,,Veneto,Italy,Trebbiano di Lugana,white,39,169,Veneto,Włochy,"Lugana from Trebbiano di Lugana: fresh, almond and white flowers.","Lugana z Trebbiano di Lugana: świeża, migdały i białe kwiaty."
+Winnica Andrea Bocelli,Toscana Bianco,,Tuscany,Italy,"Viognier, Vermentino",white,,199,Toskania,Włochy,"Tuscan white from Viognier and Vermentino: apricot, flowers, round body.","Toskańskie białe z Viognier i Vermentino: morela, kwiaty, krągłe ciało."
+Il Padrino (selekcja),Il Padrino Edizione Limitata Rosso,,Apulia,Italy,"Negroamaro, Primitivo",red,24,109,Apulia,Włochy,"Apulian red from Negroamaro and Primitivo: ripe dark fruit, soft tannin.","Czerwone z Apulii z Negroamaro i Primitivo: dojrzałe ciemne owoce, miękkie taniny."
+Il Padrino (selekcja),Pumo Primitivo di Manduria,,Apulia,Italy,Primitivo,red,26,119,Apulia,Włochy,"Primitivo di Manduria: plum, jam, spice, full and warm.","Primitivo di Manduria: śliwka, konfitura, przyprawy, pełne i ciepłe."
+Bodegas Manzanos,Manzanos Crianza,,Rioja,Spain,"Tempranillo, Graciano, Garnacha",red,36,159,Rioja,Hiszpania,"Rioja Crianza: cherry, vanilla from oak, medium body.","Rioja Crianza: wiśnia, wanilia z beczki, średnie ciało."
+Il Padrino (selekcja),Chianti Classico,,Tuscany,Italy,"Sangiovese, Canaiolo Nero",red,39,169,Toskania,Włochy,"Chianti Classico from Sangiovese: sour cherry, herbs, bright acidity.","Chianti Classico z Sangiovese: wiśnia, zioła, wyraźna kwasowość."
+Aresan,Bourbon Cabernet Sauvignon,,Castilla-La Mancha,Spain,Cabernet Sauvignon,red,39,169,Castilla-La Mancha,Hiszpania,"Cabernet Sauvignon from Castilla-La Mancha: blackcurrant, firm tannin, full body.","Cabernet Sauvignon z Kastylii-La Manchy: czarna porzeczka, wyraźne taniny, pełne ciało."
+Antigal,Uno Malbec,,Mendoza,Argentina,Malbec,red,45,199,Mendoza,Argentyna,"Mendoza Malbec: blackberry, violet, smooth and full.","Malbec z Mendozy: jeżyna, fiołek, gładki i pełny."
+Winnica Andrea Bocelli,Toscana Rosso,,Tuscany,Italy,"Sangiovese, Merlot, Syrah, Cabernet Sauvignon",red,,199,Toskania,Włochy,"Tuscan red blend: dark fruit, spice, structured.","Toskański kupaż czerwony: ciemne owoce, przyprawy, dobra struktura."
