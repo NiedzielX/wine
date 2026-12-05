@@ -1,10 +1,17 @@
 # Manual only. Applies the migrations (and, optionally, the demo seed) to the DEMO database of the interactive demo
 # instance (docs/DEPLOYMENT.md section 17), from a GitHub runner, so the owner does not need Node, npm or a local checkout.
 #
-# What it does, on `main` only: `npm run db:migrate`, then (input `seed`, default true) `npm run db:seed`.
-#   db:migrate  all-or-nothing in one transaction; nothing is changed when a migration fails.
-#   db:seed     writes the DEMO restaurant, its menu and the demo accounts, which have a PUBLIC password. Run it ONLY
-#               against a throwaway demo database; never against a production database.
+# What it does, on `main` only: `npm run db:migrate`, then (input `seed`, default true) `npm run db:seed`, then (input
+# `il_padrino`, default false) `npm run demo:il-padrino`.
+#   db:migrate       all-or-nothing in one transaction; nothing is changed when a migration fails.
+#   db:seed          writes the DEMO restaurant, its menu and the demo accounts, which have a PUBLIC password. Run it ONLY
+#                    against a throwaway demo database; never against a production database.
+#   demo:il-padrino  puts the Il Padrino demo restaurant live (restaurant, owner, theme, menu and wine import, sommelier
+#                    pairs, publish); idempotent, a second run changes nothing. The owner: with the optional environment
+#                    secrets DEMO_OWNER_EMAIL and DEMO_OWNER_PASSWORD (min. 12 characters; needed only until the account
+#                    exists) it is that PRIVATE account; without both it is the demo account wlasciciel@il-padrino.demo
+#                    with the PUBLIC demo password of the Halka demo accounts (same model, demo database only). Setting
+#                    only DEMO_OWNER_PASSWORD fails the guard.
 # What it does NOT do: deploy, change Vercel settings, run on a schedule or on pull requests, print the database address.
 #
 # The address comes from the secret DEMO_DATABASE_URL of the GitHub environment `demo-database` (Settings -> Environments;
@@ -31,6 +38,11 @@ on:
         required: false
         type: boolean
         default: true
+      il_padrino:
+        description: 'Also put the Il Padrino demo restaurant live (owner: DEMO_OWNER_EMAIL/DEMO_OWNER_PASSWORD, else a demo account with the public password)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: demo-database
@@ -52,10 +64,19 @@ jobs:
           REF: ${{ github.ref }}
           CONFIRM: ${{ inputs.confirm }}
           URL_SET: ${{ secrets.DEMO_DATABASE_URL != '' }}
+          IL_PADRINO: ${{ inputs.il_padrino }}
+          OWNER_EMAIL_SET: ${{ secrets.DEMO_OWNER_EMAIL != '' }}
+          OWNER_PASSWORD_SET: ${{ secrets.DEMO_OWNER_PASSWORD != '' }}
         run: |
           test "$REF" = "refs/heads/main" || { echo "Dispatch this workflow on main only (got $REF)."; exit 1; }
           test "$CONFIRM" = "DEMO" || { echo "Type DEMO in the confirm input."; exit 1; }
           test "$URL_SET" = "true" || { echo "The environment secret DEMO_DATABASE_URL is not set."; exit 1; }
+          if [ "$IL_PADRINO" = "true" ] && [ "$OWNER_PASSWORD_SET" = "true" ] && [ "$OWNER_EMAIL_SET" != "true" ]; then
+            echo "DEMO_OWNER_PASSWORD is set but DEMO_OWNER_EMAIL is not: set both (private owner) or neither (demo owner)."; exit 1
+          fi
+          if [ "$IL_PADRINO" = "true" ] && [ "$OWNER_EMAIL_SET" != "true" ]; then
+            echo "Il Padrino: no DEMO_OWNER_EMAIL, so the owner will be the demo account with the PUBLIC demo password."
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -84,3 +105,11 @@ jobs:
         env:
           PGSSLMODE: no-verify
         run: npm run db:seed
+      # Empty secrets reach the command as empty variables, which it reads as "not set" (demo owner).
+      - name: Put Il Padrino live
+        if: ${{ inputs.il_padrino }}
+        env:
+          PGSSLMODE: no-verify
+          DEMO_OWNER_EMAIL: ${{ secrets.DEMO_OWNER_EMAIL }}
+          USER_PASSWORD: ${{ secrets.DEMO_OWNER_PASSWORD }}
+        run: npm run demo:il-padrino
