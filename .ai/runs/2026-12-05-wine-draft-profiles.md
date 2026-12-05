@@ -20,6 +20,7 @@ Właściciel (2026-12-05, w rozmowie): „profile win są w większości takie s
 - `packages/core/src/engine/drafts.ts`: tabela ok. 50 szczepów z aliasami, `grapeKey` (bez diakrytyków i procentów), `grapeBlend` (średnia, pierwszy ×2), `draftWineProfile(grape, style, hints?)`: szampan, słowa z etykiety. Wywołania z nazwą i regionem: `import-service.ts`, `validate.ts`, `catalog-edit-rules.ts`.
 - Ślepa uliczka: trzy szampany nadal remisują w Match Score mimo różnych profili, bo punktacja nie używa słodyczy ani owocowości przy tych daniach. Zmiana wag jest poza zakresem i zapisana w spec (Ryzyka).
 - `docs/RECOMMENDATION_ENGINE.md` §11.1, odświeżony `engine-preview.md`.
+- 11:05 CodeQL (js/polynomial-redos) na `grapeKey`: wyrażenie `\d+([.,]\d+)?\s*%` na długim ciągu cyfr było kwadratowe. Zastąpione usuwaniem procentów słowo po słowie (wzorce zakotwiczone, liniowe); test: „80 %” i 100 000 cyfr poniżej 500 ms. `npm test -w @wine-match/core`: 1122 passed, `tsc` OK.
 
 ## Weryfikacja
 - `npm run lint`: 0 ostrzeżeń; `npm run typecheck`: OK.
@@ -34,5 +35,3 @@ Szkice profili win rozróżniają karty włoskie i hiszpańskie. Spec czeka na `
 
 ## Lekcje
 Brak (reguły opisane w `docs/RECOMMENDATION_ENGINE.md` §11.1).
-
-- 11:05 CodeQL (js/polynomial-redos) na `grapeKey`: wyrażenie `\d+([.,]\d+)?\s*%` na długim ciągu cyfr było kwadratowe. Zastąpione usuwaniem procentów słowo po słowie (wzorce zakotwiczone, liniowe); test: „80 %” i 100 000 cyfr poniżej 500 ms. `npm test -w @wine-match/core`: 1122 passed, `tsc` OK.
