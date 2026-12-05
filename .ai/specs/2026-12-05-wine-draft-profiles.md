@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 created: 2026-12-05
 owner: Filip Niedziela
 related: [.ai/specs/2026-12-04-il-padrino-tenant.md (Q6), .ai/runs/2026-12-05-wine-draft-profiles.md, .ai/specs/research/2026-12-04-il-padrino/engine-preview.md]
