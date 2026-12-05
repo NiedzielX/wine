@@ -291,7 +291,7 @@ export class ImportService {
             ...(has ? { translations: planWineTranslations(current, mergeInto(current, tr)).next } : {})
           });
         } else {
-          const profile = draftWineProfile(f.grape, f.style);
+          const profile = draftWineProfile(f.grape, f.style, { name: f.name, region: f.region });
           plan.newWines.push({
             id: id(), producer: f.producer, name: f.name, vintage: f.vintage === 'NV' ? 'NV' : num(f.vintage), region: f.region, country: f.country,
             grapes: f.grape ? f.grape.split(/[,/]/).map((g) => g.trim()).filter(Boolean) : [], glassPrice: f.glassPrice ? num(f.glassPrice) : null,
