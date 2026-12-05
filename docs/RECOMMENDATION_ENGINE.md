@@ -321,6 +321,16 @@ Nigdy w ścieżce zapytania gościa. Wyłącznie w krokach jednorazowych, na wł
 
 Wyniki są zapisywane i cache’owane; normalne korzystanie z aplikacji nie generuje żadnych kosztów API. W MVP (i w mockupie) wszystkie te kroki realizują deterministyczne reguły z `packages/core/src/engine/drafts.ts`.
 
+### 11.1 Szkic profilu wina (`draftWineProfile`, spec `2026-12-05-wine-draft-profiles`)
+
+Wino z importu albo dodane w panelu bez danych degustacyjnych dostaje szkic profilu (`source: draft`), który potwierdza personel. Reguły są czyste i deterministyczne:
+
+- **Szczep:** tabela `GRAPE_DEFAULTS` (ok. 50 szczepów: francuskie, włoskie, hiszpańskie, austriackie, polskie) z aliasami (`shiraz` = syrah, `zinfandel` = primitivo, `turbiana` / `trebbiano di lugana` = verdicchio, `macabeo` = viura, `traminer aromatico` = gewürztraminer…). Klucz bez wielkości liter, znaków diakrytycznych i procentów („Gewürztraminer 15%” → `gewurztraminer`). Wartości to typowy profil szczepu w winie jednoodmianowym; tabela w kodzie jest jedynym źródłem.
+- **Kupaż:** pole szczepu dzielone po `,` `/` `;` `&` `+` i łącznikach („and”, „i”, „e”, „y”, „und”, „et”); poziomy to średnia znanych szczepów, pierwszy (dominujący) z wagą 2, zaokrąglona `Math.round`; nieznane szczepy są pomijane. Styl (kolor) bierze się z pola stylu, a bez niego z dominującego znanego szczepu.
+- **Musujące:** szampan (region lub nazwa „Champagne” / „szampan”) ma kwasowość ≥ 4, ciało 3, aromatyczność 2, niezależnie od szczepów; inne musujące bez znanego szczepu mają kwasowość 4 i ciało 2.
+- **Słowa z etykiety** (nazwa wina, całe słowa): „demi-sec”, „ice”, „doux”, „dolce”, „amabile” dają słodycz 2 i aromatyczność +1; „extra dry” daje słodycz 1; „rosé” daje owocowość i aromatyczność +1 oraz styl `rose`, gdy styl nie jest podany; „crianza” daje dąb ≥ 2, a „reserva”, „riserva”, „gran reserva” i „barrique” dąb ≥ 3. Granice słów zapobiegają fałszywym trafieniom (Dolcetto, Rosemount, Brut Réserve).
+- Bez szczepu i bez wskazówek profil jest domyślny (wszystkie poziomy 3, jak dotąd). Profile potwierdzone (np. Halka) się nie zmieniają.
+
 ## 12. Roadmapa modelu
 
 | Etap | Co | Dane |

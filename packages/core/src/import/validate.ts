@@ -70,7 +70,7 @@ function evaluate(kind: ImportKind, rowNumber: number, input: Record<string, str
     const s = normaliseStyle(f.style);
     if (s) f.style = s;
     else {
-      const guess = draftWineProfile(f.grape, f.style).style;
+      const guess = draftWineProfile(f.grape, f.style, { name: f.name, region: f.region }).style;
       issues.push(f.style
         ? warn('style', 'style_unknown', `Unknown style “${f.style}”: assumed ${guess}.`, { value: f.style, guess })
         : f.grape ? warn('style', 'style_missing_from_grape', `No style: assumed ${guess} from the grape.`, { guess }) : warn('style', 'style_missing', `No style: assumed ${guess}.`, { guess }));

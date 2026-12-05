@@ -385,6 +385,109 @@ describe('import drafting', () => {
   });
 });
 
+describe('draftWineProfile', () => {
+  const DEFAULT = draftWineProfile('', 'white');
+  const levels = (p: ReturnType<typeof draftWineProfile>) => [p.style, p.sweetness, p.acidity, p.tannin, p.body, p.fruitiness, p.oak, p.aromatic, p.freshness].join();
+
+  it.each([
+    ['Glera', 'sparkling'], ['Vermentino', 'white'], ['Pecorino', 'white'], ['Traminer Aromatico', 'white'], ['Gewürztraminer', 'white'],
+    ['Viura', 'white'], ['Macabeo', 'white'], ['Trebbiano', 'white'], ['Trebbiano di Lugana', 'white'], ['Turbiana', 'white'], ['Viognier', 'white'],
+    ['Pinot Grigio', 'white'], ['Pinot Gris', 'white'], ['Garganega', 'white'], ['Albariño', 'white'], ['Verdejo', 'white'], ['Moscato', 'white'],
+    ['Fiano', 'white'], ['Falanghina', 'white'], ['Grillo', 'white'], ['Verdicchio', 'white'], ['Xarel·lo', 'white'], ['Grüner Veltliner', 'white'],
+    ['Negroamaro', 'red'], ['Primitivo', 'red'], ['Zinfandel', 'red'], ['Malbec', 'red'], ['Graciano', 'red'], ['Garnacha', 'red'], ['Grenache', 'red'],
+    ['Canaiolo Nero', 'red'], ['Montepulciano', 'red'], ["Nero d'Avola", 'red'], ['Nero d’Avola', 'red'], ['Barbera', 'red'], ['Aglianico', 'red'],
+    ['Corvina', 'red'], ['Cabernet Franc', 'red'], ['Monastrell', 'red'], ['Dolcetto', 'red'], ['Lambrusco', 'red'], ['Mencía', 'red'], ['Shiraz', 'red'], ['Pinot Nero', 'red']
+  ])('knows %s', (grape, style) => {
+    const p = draftWineProfile(grape, style);
+    const sameStyleDefault = draftWineProfile('', style);
+    expect(levels(p)).not.toBe(levels(sameStyleDefault));
+  });
+
+  it('treats aliases as the same grape', () => {
+    expect(draftWineProfile('Shiraz', 'red')).toEqual(draftWineProfile('Syrah', 'red'));
+    expect(draftWineProfile('Pinot Nero', 'red')).toEqual(draftWineProfile('Pinot Noir', 'red'));
+    expect(draftWineProfile('ZINFANDEL', 'red')).toEqual(draftWineProfile('primitivo', 'red'));
+  });
+
+  it('averages a blend with the first grape counted twice (Math.round)', () => {
+    // Negroamaro (body 4, acidity 3, fruit 4) ×2 + Primitivo (body 5, acidity 2, fruit 5) → body 13/3, acidity 8/3, fruit 13/3
+    const p = draftWineProfile('Negroamaro, Primitivo', 'red');
+    expect([p.body, p.acidity, p.fruitiness, p.tannin, p.style]).toEqual([4, 3, 4, 3, 'red']);
+    expect(levels(draftWineProfile('Viura, Chardonnay', 'white'))).not.toBe(levels(DEFAULT));
+  });
+
+  it('splits blends on separators and joining words, ignoring percentages and unknown grapes', () => {
+    const expected = draftWineProfile('Tempranillo, Garnacha', 'red');
+    expect(draftWineProfile('Tempranillo y Garnacha', 'red')).toEqual(expected);
+    expect(draftWineProfile('Tempranillo 85% / Garnacha 15%', 'red')).toEqual(expected);
+    expect(draftWineProfile('Tempranillo & Garnacha', 'red')).toEqual(expected);
+    expect(draftWineProfile('Tempranillo, Mystery Grape, Garnacha', 'red')).toEqual(expected);
+    expect(draftWineProfile('Sangiovese 80%', 'red')).toEqual(draftWineProfile('Sangiovese', 'red'));
+    expect(draftWineProfile('Mystery Grape', 'white')).toEqual(DEFAULT);
+  });
+
+  it('tells Prosecco, brut Champagne and an off-dry Champagne apart', () => {
+    const prosecco = draftWineProfile('Glera', 'sparkling', { name: 'Prosecco' });
+    const brut = draftWineProfile('', 'sparkling', { name: 'Cordon Rouge', region: 'Champagne' });
+    const ice = draftWineProfile('', 'sparkling', { name: 'Ice Extra', region: 'Champagne' });
+    const rose = draftWineProfile('', 'sparkling', { name: 'Rose', region: 'Champagne' });
+    expect(new Set([prosecco, brut, ice, rose].map(levels)).size).toBe(4);
+    expect([brut.acidity, brut.body, brut.sweetness]).toEqual([4, 3, 0]);
+    expect(ice.sweetness).toBe(2);
+    expect(rose.style).toBe('sparkling');
+    expect(rose.fruitiness).toBeGreaterThan(brut.fruitiness);
+  });
+
+  it('reads oak and sweetness from label words, with word boundaries', () => {
+    expect(draftWineProfile('Tempranillo', 'red', { name: 'Manzanos Crianza' }).oak).toBeGreaterThanOrEqual(2);
+    expect(draftWineProfile('Sangiovese', 'red', { name: 'Chianti Classico Riserva' }).oak).toBeGreaterThanOrEqual(3);
+    expect(draftWineProfile('Glera', 'sparkling', { name: 'Prosecco Extra Dry' }).sweetness).toBe(1);
+    // false friends: Dolcetto is dry, "Nice" is not "ice", Rosemount is not rosé, Réserve is not Reserva
+    expect(draftWineProfile('Dolcetto', 'red', { name: "Dolcetto d'Alba" }).sweetness).toBe(0);
+    expect(draftWineProfile('', 'white', { name: 'Côtes de Nice' }).sweetness).toBe(0);
+    expect(draftWineProfile('Shiraz', 'red', { name: 'Rosemount Shiraz' })).toEqual(draftWineProfile('Shiraz', 'red'));
+    expect(draftWineProfile('', 'sparkling', { name: 'Brut Réserve', region: 'Champagne' }).oak).toBe(0);
+  });
+
+  it('takes rosé from the name only when no style is given', () => {
+    expect(draftWineProfile('', '', { name: 'Côtes de Provence Rosé' }).style).toBe('rose');
+    expect(draftWineProfile('Pinot Noir', 'red', { name: 'Rose Hill' }).style).toBe('red');
+  });
+
+  it('gives a sweet style full sweetness whatever the label says', () => {
+    expect(draftWineProfile('Moscato', 'sweet', { name: "Moscato d'Asti" }).sweetness).toBe(5);
+  });
+
+  it('keeps the profile of a single grape it knew before when there are no hints', () => {
+    expect(draftWineProfile('Riesling', 'white')).toEqual({ sweetness: 1, acidity: 5, tannin: 0, body: 1, alcohol: 13, fruitiness: 3, oak: 0, aromatic: 4, freshness: 3, style: 'white', adventurous: false });
+    expect(draftWineProfile('Cabernet Sauvignon', 'red')).toEqual({ sweetness: 0, acidity: 3, tannin: 4, body: 5, alcohol: 13, fruitiness: 3, oak: 3, aromatic: 3, freshness: 3, style: 'red', adventurous: false });
+  });
+
+  it('is deterministic', () => {
+    const args = ['Sangiovese, Merlot, Syrah, Cabernet Sauvignon', 'red', { name: 'Toscana Rosso', region: 'Tuscany' }] as const;
+    expect(draftWineProfile(...args)).toEqual(draftWineProfile(...args));
+  });
+
+  // AC2: the Il Padrino list (.ai/specs/research/2026-12-04-il-padrino/wines.csv), grape / style / name / region
+  it('gives the Il Padrino list distinct profiles, except the two Glera Proseccos', () => {
+    const list: Array<[string, string, string, string]> = [
+      ['Glera', 'sparkling', 'Prosecco Premium DOC', ''], ['Glera', 'sparkling', 'Prosecco', ''],
+      ['', 'sparkling', 'Cordon Rouge', 'Champagne'], ['', 'sparkling', 'Ice Extra', 'Champagne'], ['', 'sparkling', 'Rose', 'Champagne'],
+      ['Vermentino', 'white', 'Il Padrino Edizione Limitata Bianco', 'Sicily'], ['Pecorino', 'white', "Pecorino Terre d'Abruzzo", 'Abruzzo'],
+      ['Traminer Aromatico', 'white', 'Traminer Aromatico', 'Friuli'], ['Viura, Chardonnay', 'white', 'Manzanos Blanco', 'Rioja'],
+      ['Sauvignon Blanc', 'white', 'Sauvignon Blanc', 'Marlborough'], ['Trebbiano di Lugana', 'white', 'Lugana Novacorte', 'Veneto'],
+      ['Viognier, Vermentino', 'white', 'Toscana Bianco', 'Tuscany'], ['Negroamaro, Primitivo', 'red', 'Il Padrino Edizione Limitata Rosso', 'Apulia'],
+      ['Primitivo', 'red', 'Pumo Primitivo di Manduria', 'Apulia'], ['Tempranillo, Graciano, Garnacha', 'red', 'Manzanos Crianza', 'Rioja'],
+      ['Sangiovese, Canaiolo Nero', 'red', 'Chianti Classico', 'Tuscany'], ['Cabernet Sauvignon', 'red', 'Bourbon Cabernet Sauvignon', 'Castilla-La Mancha'],
+      ['Malbec', 'red', 'Uno Malbec', 'Mendoza'], ['Sangiovese, Merlot, Syrah, Cabernet Sauvignon', 'red', 'Toscana Rosso', 'Tuscany']
+    ];
+    const profiles = list.map(([grape, style, name, region]) => levels(draftWineProfile(grape, style, { name, region })));
+    expect(new Set(profiles).size).toBe(list.length - 1);
+    expect(profiles[0]).toBe(profiles[1]);
+    expect(profiles.filter((p) => p === levels(DEFAULT)).length).toBe(0);
+  });
+});
+
 describe('import drafting edge cases', () => {
   it('treats a vegetable "steak" as vegetable, not beef', () => {
     expect(draftDishProfile('Grilled cauliflower steak', 'charred, tahini', 'Mains').protein).toBe('vegetable');

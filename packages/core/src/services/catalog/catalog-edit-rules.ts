@@ -245,8 +245,8 @@ export function planNewWine(input: WineCreateInput, ctx: { others: readonly Wine
 }
 
 export function buildNewWine(id: string, p: NewWinePlan): Wine {
-  const profile = draftWineProfile(p.grape, p.style);
   const f = p.fields;
+  const profile = draftWineProfile(p.grape, p.style, { name: f.name, region: f.region });
   return {
     id, producer: f.producer, name: f.name, vintage: f.vintage, region: f.region, country: f.country,
     grapes: p.grape ? p.grape.split(/[,/]/).map((g) => g.trim()).filter(Boolean) : [], glassPrice: f.glassPrice, glassPour: profile.style === 'sweet' ? 75 : 150,
