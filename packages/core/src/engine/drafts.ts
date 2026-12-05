@@ -137,7 +137,14 @@ const PROFILE_KEYS = ['sweetness', 'acidity', 'tannin', 'body', 'fruitiness', 'o
 
 /** Lower case, no diacritics or percentages, single spaces: "Gewürztraminer 15%" → "gewurztraminer". */
 function grapeKey(raw: string): string {
-  const k = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\d+([.,]\d+)?\s*%/g, '').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
+  const words = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’`]/g, "'").split(/\s+/);
+  // percentages ("15%", "15 %", "12,5%") dropped word by word: anchored patterns stay linear on long input
+  const kept: string[] = [];
+  for (const w of words) {
+    if (w === '%' && kept.length > 0 && /^\d+(?:[.,]\d+)?$/.test(kept[kept.length - 1])) kept.pop();
+    else if (w !== '' && !/^\d+(?:[.,]\d+)?%$/.test(w)) kept.push(w);
+  }
+  const k = kept.join(' ');
   return GRAPE_ALIASES[k] ?? k;
 }
 

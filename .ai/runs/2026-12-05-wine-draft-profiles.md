@@ -34,3 +34,5 @@ Szkice profili win rozróżniają karty włoskie i hiszpańskie. Spec czeka na `
 
 ## Lekcje
 Brak (reguły opisane w `docs/RECOMMENDATION_ENGINE.md` §11.1).
+
+- 11:05 CodeQL (js/polynomial-redos) na `grapeKey`: wyrażenie `\d+([.,]\d+)?\s*%` na długim ciągu cyfr było kwadratowe. Zastąpione usuwaniem procentów słowo po słowie (wzorce zakotwiczone, liniowe); test: „80 %” i 100 000 cyfr poniżej 500 ms. `npm test -w @wine-match/core`: 1122 passed, `tsc` OK.

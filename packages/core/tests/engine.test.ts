@@ -423,6 +423,11 @@ describe('draftWineProfile', () => {
     expect(draftWineProfile('Tempranillo & Garnacha', 'red')).toEqual(expected);
     expect(draftWineProfile('Tempranillo, Mystery Grape, Garnacha', 'red')).toEqual(expected);
     expect(draftWineProfile('Sangiovese 80%', 'red')).toEqual(draftWineProfile('Sangiovese', 'red'));
+    expect(draftWineProfile('Sangiovese 80 %', 'red')).toEqual(draftWineProfile('Sangiovese', 'red'));
+    // a long run of digits from an imported file stays fast (no polynomial regex)
+    const started = Date.now();
+    draftWineProfile('0'.repeat(100_000) + ' sangiovese', 'red');
+    expect(Date.now() - started).toBeLessThan(500);
     expect(draftWineProfile('Mystery Grape', 'white')).toEqual(DEFAULT);
   });
 
