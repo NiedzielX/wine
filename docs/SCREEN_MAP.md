@@ -85,6 +85,7 @@ Go live
  ├─ A10 Setup checklist (onboarding) ............. /admin/setup
  ├─ A11 Publish .................................. /admin/publish
  ├─ A12 QR generation ............................ /admin/qr
+ │   └─ A29 Zestaw QR do druku (QR kit) .......... /admin/qr?template=tent|sticker|card&tables=1–40  (E19 F4; druk wyłączony przy adresie lokalnym)
  ├─ A15 Team (Zespół, zaproszenia) .............. /admin/team   (owner, GM; E12 F1, F2)
  └─ A17 Przyjęcie zaproszenia (publiczny) ........ /admin/accept  (poza [slug]; E12 F2)
 Guest view
@@ -140,7 +141,7 @@ flowchart LR
 | A8, A9 | – | – | ✓ | ✓ |
 | A10 Setup | – | – | ✓ (bez slugu) | ✓ |
 | A11 Publish | – | – | ✓ | ✓ |
-| A12 QR | – | – | ✓ | ✓ |
+| A12 QR, A29 zestaw QR do druku | – | – | ✓ | ✓ |
 | A15 Team | – | – | – | ✓ (GM nie zmienia właściciela ani innego GM) |
 | A27 Wybory restauracji | – | – | ✓ widzi zbiór i symulator, kontrolki wyłączone | ✓ zmienia (`picks.edit`) |
 

@@ -1,6 +1,6 @@
 ---
 date: 2026-10-16
-updated: 2026-10-19
+updated: 2026-12-19
 area: tooling
 status: active
 source: .ai/runs/2026-10-16-e10-f1-opportunities-core.md
@@ -25,6 +25,8 @@ Na maszynie agenta nie ma Dockera ani `psql`, więc `npm run test:db` (testconta
 - E2E bez przeglądarki (żądania bez JS) da się uruchomić lokalnie: `TEST_DATABASE_URL=… npx vitest run --config vitest.e2e.config.ts tests/e2e/<plik> -t "<opis bloku>"` w `packages/app` po `npm run build` — bloki z `agent-browser` zostają pominięte.
 
 - (2026-11-16) Na Linuksie jako root `embedded-postgres` kończy się `spawn … initdb EACCES` (postgres nie startuje jako root). Użyj systemowego PostgreSQL 16 jako użytkownika `postgres`: `runuser -u postgres -- /usr/lib/postgresql/16/bin/initdb -D <katalog> -A trust -U postgres`, `pg_ctl -D <katalog> -o "-p <port> -k /tmp" start`, potem `TEST_DATABASE_URL=postgres://postgres@localhost:<port>/postgres`; `global-setup` sam zakłada i migruje `winematch_e2e` (nie twórz jej wcześniej). Świeży worktree: `npm install` wymaga npm 11 (`npx npm@11.6.2 ci --engine-strict=false`) i dowiązania `@mikro-orm/*` (lekcja `mikro-orm-cli-in-nested-worktree`); „No test files found” + `code.charCodeAt` w `vitest.e2e` maskuje błąd `global-setup` (np. 7.2.2 vs 7.2.5).
+
+- (2026-12-19) Pełne e2e z przeglądarką lokalnie: `npm i --ignore-scripts agent-browser@0.39.1` w podkatalogu scratchpadu (paczka ma gotowe binaria w `bin/`), `AGENT_BROWSER_BIN=<…>/bin/agent-browser-linux-x64` i `AGENT_BROWSER_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` (Chromium Playwrighta, bez pobierania przeglądarki). Katalog danych PostgreSQL załóż w `/var/lib/postgresql/<nazwa>`: użytkownik `postgres` nie przejdzie przez katalogi scratchpadu (`Permission denied`). `browser.run('eval', …)` zwraca już JSON: nie owijaj wyrażenia w `JSON.stringify`, bo dostaniesz napis w napisie.
 
 ## Jak sprawdzić
 `git diff --stat packages/db/src/migrations/` pokazuje tę samą liczbę zmian w czterech snapshotach; `npm run schema:check -w @wine-match/db` → „No changes required”; `npm run test:db` przechodzi lokalnie.
