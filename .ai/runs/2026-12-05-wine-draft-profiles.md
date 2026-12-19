@@ -2,7 +2,7 @@
 started: 2026-12-05 10:44
 ended: 2026-12-05 10:54
 agent: Claude Code
-spec: .ai/specs/2026-12-05-wine-draft-profiles.md
+spec: .ai/specs/implemented/2026-12-05-wine-draft-profiles.md
 outcome: success
 related: [.ai/specs/2026-12-04-il-padrino-tenant.md, .ai/runs/2026-12-04-il-padrino-data-engine.md]
 ---
