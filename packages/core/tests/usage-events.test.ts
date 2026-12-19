@@ -22,7 +22,7 @@ function setup() {
   });
   return { repo: repos.guestInteractionRepository, service };
 }
-const restaurant = { id: ds.restaurant.id, publishedAt: '2026-10-01T08:00:00.000Z' };
+const restaurant = { id: ds.restaurant.id, publishedAt: '2026-10-01T08:00:00.000Z', status: 'active' as const };
 
 describe('the guest session in the URL (R2)', () => {
   it('accepts only a canonical lower-case UUID v4 in `sid`', () => {
@@ -139,7 +139,7 @@ describe('UsageEventService', () => {
   it('a restaurant without a published menu still starts the session, with menuVersion null', async () => {
     const { repo, service } = setup();
     const session = service.session({}, 'link');
-    await service.record({ id: ds.restaurant.id, publishedAt: null }, session, []);
+    await service.record({ id: ds.restaurant.id, publishedAt: null, status: 'onboarding' }, session, []);
     expect(await repo.listBySession(ds.restaurant.id, session.id)).toMatchObject([{ name: 'guest_session_started', props: { source: 'link', menuVersion: null } }]);
   });
 });

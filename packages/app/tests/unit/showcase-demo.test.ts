@@ -273,7 +273,7 @@ describe('read-only (R9, Q5, AC13)', () => {
     // invites through the service, the way the dashboard would
     const store = (c.authRepository as unknown as { store: MemoryStore }).store;
     const owner = { id: '00000000-0000-4000-8000-0000000000f1', name: 'Olga Owner' };
-    store.users.push({ id: owner.id, email: 'olga@demo.test', name: owner.name, passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+    store.users.push({ id: owner.id, email: 'olga@demo.test', name: owner.name, passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     store.memberships.push({
       userId: owner.id, membershipId: '00000000-0000-4000-8000-0000000000f2', restaurantId: menu.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka',
       role: 'owner', status: 'active', version: 1, createdAt: '2026-10-01T08:00:00.000Z', deactivatedAt: null, deactivatedBy: null

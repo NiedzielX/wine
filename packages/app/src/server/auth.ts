@@ -1,4 +1,4 @@
-import { ForbiddenError, authorize, can, membershipFor, type Actor, type Membership, type Permission, type Principal } from '@wine-match/core';
+import { ForbiddenError, authorize, can, isServable, membershipFor, type Actor, type Membership, type Permission, type Principal } from '@wine-match/core';
 import { cookies, headers } from 'next/headers';
 import { forbidden, redirect } from 'next/navigation';
 import { cache } from 'react';
@@ -63,7 +63,8 @@ export function languageBack(back: string | null | undefined): string {
 
 /**
  * For pages and layouts. Not signed in → sign-in page (and back here afterwards);
- * signed in without access to this restaurant → 403.
+ * signed in without access to this restaurant → 403; a member of a paused or archived restaurant → 403 too, and
+ * `forbidden.tsx` shows "Account paused" instead of "No access" (spec 2026-11-04-platform-admin-and-multi-venue, R6: reads too).
  */
 export const requireAccess = cache(async (slug: string): Promise<Access> => {
   const principal = await getPrincipal();
@@ -73,7 +74,9 @@ export const requireAccess = cache(async (slug: string): Promise<Access> => {
     redirect(`/admin/login?next=${encodeURIComponent(wanted)}`);
   }
   const membership = membershipFor(principal, slug);
-  if (!membership || !can(membership.role, 'panel.view')) forbidden();
+  if (!membership) forbidden();
+  if (!isServable(membership.restaurantStatus)) forbidden();
+  if (!can(membership.role, 'panel.view')) forbidden();
   return { principal, membership, actor: toActor(principal), can: (p) => can(membership.role, p) };
 });
 
@@ -83,6 +86,20 @@ export async function authorizeAction(slug: string, permission: Permission): Pro
   if (!principal) return { signedOut: true };
   const membership = authorize(principal, slug, permission);        // throws ForbiddenError
   return { actor: toActor(principal), membership };
+}
+
+/**
+ * Why `forbidden()` was called for this dashboard path, for `forbidden.tsx` (which gets no props): `suspended` when the
+ * signed-in caller is a member of the restaurant in the path and it is paused or archived, with its name; otherwise `null`
+ * ("No access"). Nothing is told to a non-member: the status of a restaurant is no business of a stranger.
+ */
+export async function forbiddenReason(): Promise<{ suspended: true; restaurantName: string } | null> {
+  const principal = await getPrincipal();
+  const path = safeNext((await headers()).get('x-pathname'));
+  const slug = path ? /^\/admin\/([^/?#]+)/.exec(path)?.[1] : undefined;
+  if (!principal || !slug) return null;
+  const m = membershipFor(principal, slug);
+  return m && !isServable(m.restaurantStatus) ? { suspended: true, restaurantName: m.restaurantName } : null;
 }
 
 export { ForbiddenError };

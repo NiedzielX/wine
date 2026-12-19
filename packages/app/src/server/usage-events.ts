@@ -1,4 +1,4 @@
-import type { GuestSessionRef, UsageEvent, UsageEventService } from '@wine-match/core';
+import { restaurantAvailability, type GuestSessionRef, type RestaurantStatus, type UsageEvent, type UsageEventService } from '@wine-match/core';
 import { headers } from 'next/headers';
 import { after } from 'next/server';
 import { env } from './env';
@@ -50,17 +50,19 @@ export function shouldRecord(h: HeaderReader): boolean {
  */
 export async function trackUsage(
   services: { usageEventService: UsageEventService },
-  restaurant: { id: string; publishedAt: string | null },
+  restaurant: { id: string; publishedAt: string | null; status: RestaurantStatus },
   session: GuestSessionRef,
   events: UsageEvent[]
 ): Promise<void> {
+  // a paused or archived restaurant records nothing (spec 2026-11-04-platform-admin-and-multi-venue, R5); the service checks it again
+  if (!restaurantAvailability(restaurant).available) return;
   // the public demo instance records no guest events at all (spec 2026-11-04-sales-demo-and-roi-calculator, R9): nothing may push its
   // synthetic data out of memory. Only events: recommendation codes are still issued there (`issueCodeForPage` uses `shouldRecord` alone).
   if (env().showcaseMode === 'demo') return;
   if (!shouldRecord(await headers())) return;
   if (!events.length && !(session.isNew && session.source !== 'staff')) return;
   const service = services.usageEventService;
-  const target = { id: restaurant.id, publishedAt: restaurant.publishedAt };
+  const target = { id: restaurant.id, publishedAt: restaurant.publishedAt, status: restaurant.status };
   after(async () => {
     try {
       await service.record(target, session, events);

@@ -113,3 +113,14 @@ export class AlreadyMemberError extends DomainError {
     this.name = 'AlreadyMemberError';
   }
 }
+
+/**
+ * The restaurant is paused or archived (spec 2026-11-04-platform-admin-and-multi-venue, R6): its staff may still sign in,
+ * but the whole dashboard and API of that restaurant, reads included, answer 403 `restaurant_suspended`.
+ */
+export class RestaurantSuspendedError extends DomainError {
+  constructor() {
+    super('restaurant_suspended', 'This restaurant’s account is paused. Contact support.');
+    this.name = 'RestaurantSuspendedError';
+  }
+}

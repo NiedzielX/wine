@@ -3,6 +3,7 @@ import { pairingScore } from '../../engine/scoring';
 import type { Repositories } from '../../ports/repositories';
 import { localizeDish, localizeRestaurant } from '../../i18n/content';
 import { loadPublishedView } from '../publishing/published-view';
+import { servableBySlug } from '../restaurants/availability';
 import type { Locale } from '../../i18n/locale';
 
 export type CatalogServiceDeps = Pick<Repositories, 'restaurantRepository' | 'dishRepository' | 'wineRepository' | 'pairingRepository' | 'publishRepository'>;
@@ -13,7 +14,10 @@ export interface PairingWithWine extends Pairing {
   why: string;
 }
 
-/** Read models for the menu and the sommelier dashboard. */
+/**
+ * Read models for the menu and the sommelier dashboard. The guest reads (`publishedMenu`, `publishedDish`, `dishPairings`)
+ * see a paused or archived restaurant as unknown (spec 2026-11-04-platform-admin-and-multi-venue, R5).
+ */
 export class CatalogService {
   private readonly repos: CatalogServiceDeps;
 
@@ -27,7 +31,7 @@ export class CatalogService {
    * publish (spec 2026-10-15-bilingual-content, R3/R4); without it (the public API) the base fields.
    */
   async publishedMenu(slug: string, locale?: Locale): Promise<{ restaurant: Restaurant; dishes: Dish[] } | null> {
-    const restaurant = await this.repos.restaurantRepository.findBySlug(slug);
+    const restaurant = await servableBySlug(this.repos.restaurantRepository, slug);
     if (!restaurant) return null;
     const view = await loadPublishedView(this.repos, restaurant);
     if (!locale) return { restaurant: view.restaurant, dishes: view.dishes };
@@ -36,7 +40,7 @@ export class CatalogService {
 
   /** One dish of the published view; draft, hidden and not yet published dishes are not visible to guests. */
   async publishedDish(slug: string, dishId: string, locale?: Locale): Promise<{ restaurant: Restaurant; dish: Dish } | null> {
-    const restaurant = await this.repos.restaurantRepository.findBySlug(slug);
+    const restaurant = await servableBySlug(this.repos.restaurantRepository, slug);
     if (!restaurant) return null;
     const view = await loadPublishedView(this.repos, restaurant);
     const dish = view.dish(dishId);
@@ -46,7 +50,7 @@ export class CatalogService {
   }
 
   async dishPairings(slug: string, dishId: string): Promise<{ restaurant: Restaurant; dish: Dish; pairings: PairingWithWine[] } | null> {
-    const restaurant = await this.repos.restaurantRepository.findBySlug(slug);
+    const restaurant = await servableBySlug(this.repos.restaurantRepository, slug);
     if (!restaurant) return null;
     const dish = await this.repos.dishRepository.findById(restaurant.id, dishId);
     if (!dish) return null;

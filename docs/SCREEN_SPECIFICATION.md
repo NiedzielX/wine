@@ -285,6 +285,26 @@ Spec `2026-10-16-how-it-works-explanations` (faza 2, R9). Dłuższa, spokojna we
 | Analytics | `explainer_viewed` (zapis serwera, E07 Q9); bez `sid` — także `guest_session_started {source: link}` |
 | Wyjaśnienie | brak „i” — strona sama jest wyjaśnieniem; działa bez JavaScriptu |
 
+## G15 Restaurant unavailable — każdy adres `/r/{slug}/…` lokalu wstrzymanego
+
+Spec `2026-11-04-platform-admin-and-multi-venue` (E14 F1, Q4, R5, R17). Jedyny mechanizm niedostępności wobec gościa: E15 (zawieszenie za brak płatności) użyje tej samej strony.
+
+| Pole | Opis |
+|---|---|
+| Cel | Gość, który zeskanował kod QR lokalu wstrzymanego (`paused`) albo zarchiwizowanego (`archived`), dostaje spokojną informację zamiast zepsutej karty albo 404 |
+| Użytkownik | Gość i kelner (także G9, G11) |
+| Funkcje | brak: bez linków, przycisków i skryptów |
+| Komponenty UI | nazwa restauracji; `h1` „Recommendations are not available right now” / „Rekomendacje są chwilowo niedostępne”; zdanie z nazwą restauracji i prośbą o radę kelnera; motyw domyślny Wine Match, bez motywu i logo restauracji (R17b); `data-guest-unavailable` |
+| Dane wejściowe | `slug`; `restaurantService.guestAccess(slug)` w `guestContext` sprawdza status, zanim cokolwiek innego zostanie odczytane (żadnej migawki, R17a); język z `lang` |
+| Dane wyjściowe | brak; nie powstaje sesja gościa, zdarzenie użycia ani kod polecenia |
+| Loading / Empty / Success | n/d |
+| Error | to jest stan błędu; nieznany slug nadal daje 404 |
+| Walidacje | n/d |
+| Permissions | publiczny |
+| API | trzy trasy publiczne odpowiadają 403 `restaurant_unavailable` (`API_SPECIFICATION.md`) |
+| Analytics | brak |
+| Wyjaśnienie | HTTP 200 (wydrukowany kod QR nie prowadzi w 404), `noindex, nofollow`, `Cache-Control: no-store`; bez przyczyny i bez słowa „AI” |
+
 ---
 
 # Restaurant / Sommelier dashboard (desktop-first)

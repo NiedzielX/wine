@@ -2,7 +2,9 @@
 
 ## Przegląd ról i uprawnień
 
-> **Kolumna System Admin jest planowana (E14, `2026-11-04-platform-admin-and-multi-venue`) i nie jest zaimplementowana:** w kodzie nie ma roli administratora systemu, panelu platformy ani uprawnień `platform.*`. Dziś te czynności wykonuje operator poleceniami (`npm run restaurant:create`, `npm run user:create`, `npm run user:invite`); „✓” w tej kolumnie opisuje zamierzony stan docelowy.
+> **Kolumna System Admin jest wdrażana fazami (E14, `2026-11-04-platform-admin-and-multi-venue`).** Od F1 jest fundament: flaga konta `is_staff` (nadaje i zdejmuje wyłącznie operator: `npm run platform:grant-staff` / `platform:revoke-staff`, z wpisem w dzienniku `audit_log`), osobne uprawnienia `platform.view`, `platform.restaurants.manage`, `platform.organizations.manage`, `platform.audit.view` (`canPlatform` / `authorizePlatform`; tabela ról lokalu ich nie zna, a staff nie dostaje przez nie dostępu do panelu żadnego lokalu) i logowanie konta staff bez członkostwa w lokalu. Panelu platformy (`/admin/platform`) jeszcze nie ma (F2); restauracje zakłada i konta tworzy operator (`npm run restaurant:create`, `npm run user:create`, `npm run user:invite`); „✓” w tej kolumnie opisuje zamierzony stan docelowy.
+>
+> **Lokal wstrzymany (`paused`) lub zarchiwizowany (`archived`), od E14 F1:** gość na każdej stronie `/r/{slug}/…` (także kelner G9/G11) widzi wyłącznie neutralną stronę G15 z nazwą restauracji, publiczne API odpowiada 403 `restaurant_unavailable`; personel nadal się loguje, ale cały panel i API tego lokalu (odczyt też) odpowiadają 403 `restaurant_suspended` z ekranem „Konto wstrzymane”. Osoba spoza lokalu dostaje zwykłe 403 bez informacji o statusie.
 
 | Uprawnienie | Guest | Waiter | Sommelier / Wine Director | Owner / GM | System Admin |
 |---|:-:|:-:|:-:|:-:|:-:|

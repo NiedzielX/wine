@@ -4,6 +4,7 @@ import { Button, LanguageSwitch, TopBar } from '../../../_components/guest-ui';
 import { guestContext, notFound, type SearchParams } from '@/server/guest-page';
 import { getI18n } from '@/server/i18n';
 import { trackUsage } from '@/server/usage-events';
+import { RestaurantUnavailable } from '../_components/unavailable';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,10 @@ type Props = { params: Promise<{ slug: string }>; searchParams: SearchParams };
  */
 export default async function HowItWorksPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { prefs, services, t, locale, session, href, langHrefs } = await guestContext(searchParams);
+  const ctx = await guestContext(searchParams, { slug });
+  // a paused or archived restaurant: G15 and nothing else of it is read (spec 2026-11-04-platform-admin-and-multi-venue, R5)
+  if (ctx.unavailable) return <RestaurantUnavailable {...ctx.unavailable} />;
+  const { prefs, services, t, locale, session, href, langHrefs } = ctx;
   const menu = await services.catalogService.publishedMenu(slug, locale);
   if (!menu) notFound();
   const r = menu.restaurant;

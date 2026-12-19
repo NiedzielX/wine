@@ -46,8 +46,9 @@ export class AuthService {
     // the only moment the plain password is in hand: bring an old hash up to today's strength
     if (hasher.needsRehash(user.passwordHash)) await repo.updatePasswordHash(user.id, await hasher.hash(password));
     const memberships = await repo.membershipsOf(user.id);
-    // the password is right, but a role without dashboard access (a waiter) gets no session
-    if (!memberships.some((m) => can(m.role, 'panel.view'))) throw new NoPanelAccessError();
+    // the password is right, but a role without dashboard access (a waiter) gets no session; a platform administrator needs
+    // no membership (spec 2026-11-04-platform-admin-and-multi-venue, R1)
+    if (!user.isStaff && !memberships.some((m) => can(m.role, 'panel.view'))) throw new NoPanelAccessError();
 
     const { token, hash } = this.d.sessionTokens.generate();
     const csrfToken = this.d.sessionTokens.generate().token;
@@ -92,7 +93,10 @@ export class AuthService {
     if (token) await this.d.authRepository.deleteSession(this.d.sessionTokens.hash(token));
   }
 
-  private principal(user: { id: string; email: string; name: string }, memberships: Principal['memberships'], s: { id: string; csrfToken: string; expiresAt: string }): Principal {
-    return { user: { id: user.id, email: user.email, name: user.name }, memberships, session: { id: s.id, csrfToken: s.csrfToken, expiresAt: s.expiresAt } };
+  private principal(user: { id: string; email: string; name: string; isStaff: boolean }, memberships: Principal['memberships'], s: { id: string; csrfToken: string; expiresAt: string }): Principal {
+    return {
+      user: { id: user.id, email: user.email, name: user.name }, memberships, platform: { staff: user.isStaff === true },
+      session: { id: s.id, csrfToken: s.csrfToken, expiresAt: s.expiresAt }
+    };
   }
 }

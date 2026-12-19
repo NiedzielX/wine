@@ -145,7 +145,10 @@ async function buildContainer(): Promise<AwilixContainer<Cradle>> {
       rateLimiter: asClass(db.PgRateLimiter).scoped(),
       teamRepository: asClass(db.PgTeamRepository).scoped(),
       authAuditRepository: asClass(db.PgAuthAuditRepository).scoped(),
-      invitationRepository: asClass(db.PgInvitationRepository).scoped()
+      invitationRepository: asClass(db.PgInvitationRepository).scoped(),
+      // the platform trail is read-only here; its retention port (`PgAuditRetentionRepository`) is never registered (E14 Q12, AC5)
+      auditLogRepository: asClass(db.PgAuditLogRepository).scoped(),
+      platformWriteRepository: asClass(db.PgPlatformWriteRepository).scoped()
     });
   } else {
     const dataset = buildDemoDataset({ ids: 'uuid' });
@@ -178,7 +181,9 @@ async function buildContainer(): Promise<AwilixContainer<Cradle>> {
       rateLimiter: asValue<RateLimiter>(new MemoryRateLimiter(undefined, env().rateLimitMaxClients ?? DEFAULT_RATE_LIMIT_MAX_CLIENTS)),
       teamRepository: asValue(repos.teamRepository),
       authAuditRepository: asValue(repos.authAuditRepository),
-      invitationRepository: asValue(repos.invitationRepository)
+      invitationRepository: asValue(repos.invitationRepository),
+      auditLogRepository: asValue(repos.auditLogRepository),
+      platformWriteRepository: asValue(repos.platformWriteRepository)
     });
   }
   return container;

@@ -1,5 +1,6 @@
 import type { ImportRepository } from './import';
 import type { InvitationRepository } from './invitations';
+import type { AuditLogRepository, PlatformWriteRepository } from './platform';
 import type { ProofLaunchRepository } from './proof';
 import type { SalesRepository } from './sales';
 import type { AuthAuditRepository, TeamRepository } from './team';
@@ -469,4 +470,8 @@ export interface Repositories {
   teamRepository: TeamRepository;
   authAuditRepository: AuthAuditRepository;
   invitationRepository: InvitationRepository;
+  /** the platform trail, read only (spec 2026-11-04-platform-admin-and-multi-venue, R12, AC5) */
+  auditLogRepository: AuditLogRepository;
+  /** platform commands with their audit entry in one transaction (Q12); not scoped by one restaurant (O1) */
+  platformWriteRepository: PlatformWriteRepository;
 }

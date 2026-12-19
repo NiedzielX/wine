@@ -4,6 +4,7 @@ import { BottomBar, Button, EmptyState, Explain, LanguageSwitch, PickMark, Score
 import { guestContext, notFound, type SearchParams } from '@/server/guest-page';
 import { formatPrice, getI18n } from '@/server/i18n';
 import { trackUsage } from '@/server/usage-events';
+import { RestaurantUnavailable } from '../../_components/unavailable';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,10 @@ function Dots({ label, value, valueLabel }: { label: string; value: number; valu
  */
 export default async function WinePage({ params, searchParams }: Props) {
   const { slug, wineId } = await params;
-  const { q, prefs, services, t, locale, lang, session, href, langHrefs } = await guestContext(searchParams);
+  const ctx = await guestContext(searchParams, { slug });
+  // a paused or archived restaurant: G15 and nothing else of it is read (spec 2026-11-04-platform-admin-and-multi-venue, R5)
+  if (ctx.unavailable) return <RestaurantUnavailable {...ctx.unavailable} />;
+  const { q, prefs, services, t, locale, lang, session, href, langHrefs } = ctx;
   const tableIds = parseDishIds({ dishes: q.table });
   const fromTable = tableIds.length > 0;
   const people = fromTable ? parsePeople(q) : null;

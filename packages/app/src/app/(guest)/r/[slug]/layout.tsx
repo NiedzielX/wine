@@ -6,13 +6,24 @@ import { getRequestScope } from '@/server/request-scope';
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** One lookup per request for the layout, its metadata and its viewport. */
-const themeOf = cache(async (slug: string) => (await (await getRequestScope()).cradle.restaurantService.guestTheme(slug))?.theme ?? null);
+/**
+ * One lookup per request for the layout, its metadata and its viewport: the guest gate (spec 2026-11-04-platform-admin-and-multi-venue,
+ * R5). A paused or archived restaurant has no theme here (G15 uses the default look, R17b).
+ */
+const accessOf = cache(async (slug: string) => (await getRequestScope()).cradle.restaurantService.guestAccess(slug));
+const themeOf = async (slug: string) => {
+  const access = await accessOf(slug);
+  return access?.available ? access.theme : null;
+};
 
-/** A restaurant in demo mode (R6) is not indexed, whatever the instance; otherwise the root guest layout decides. */
+/**
+ * A restaurant in demo mode (R6) is not indexed, whatever the instance, nor is a paused or archived one (G15, E14 Q4);
+ * otherwise the root guest layout decides.
+ */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const theme = await themeOf((await params).slug);
-  return theme?.demoSince ? { robots: { index: false, follow: false } } : {};
+  const access = await accessOf((await params).slug);
+  const noindex = access && (!access.available || access.theme?.demoSince);
+  return noindex ? { robots: { index: false, follow: false } } : {};
 }
 
 export async function generateViewport({ params }: Props): Promise<Viewport> {

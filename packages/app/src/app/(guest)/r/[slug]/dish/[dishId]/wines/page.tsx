@@ -6,6 +6,7 @@ import { PrefChips } from '../../../../../_components/pref-chips';
 import { guestContext, notFound, type SearchParams } from '@/server/guest-page';
 import { formatPrice, getI18n } from '@/server/i18n';
 import { trackUsage } from '@/server/usage-events';
+import { RestaurantUnavailable } from '../../../_components/unavailable';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +26,10 @@ type Props = { params: Promise<{ slug: string; dishId: string }>; searchParams: 
  */
 export default async function WinesPage({ params, searchParams }: Props) {
   const { slug, dishId } = await params;
-  const { q, prefs, services, t, locale, session, href, langHrefs } = await guestContext(searchParams);
+  const ctx = await guestContext(searchParams, { slug });
+  // a paused or archived restaurant: G15 and nothing else of it is read (spec 2026-11-04-platform-admin-and-multi-venue, R5)
+  if (ctx.unavailable) return <RestaurantUnavailable {...ctx.unavailable} />;
+  const { q, prefs, services, t, locale, session, href, langHrefs } = ctx;
   const data = await services.recommendationService.forDish(slug, dishId, prefs, undefined, locale);
   if (!data) notFound();
   const { restaurant, dish, result } = data;

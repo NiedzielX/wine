@@ -1,4 +1,5 @@
-import { ForbiddenError } from '../errors';
+import { ForbiddenError, RestaurantSuspendedError } from '../errors';
+import { isServable } from '../services/restaurants/availability';
 import type { Membership, Principal, Role } from './types';
 
 /**
@@ -41,9 +42,32 @@ export function membershipFor(principal: Principal, slug: string): Membership | 
   return principal.memberships.find((m) => m.restaurantSlug === slug) ?? null;
 }
 
-/** Throws ForbiddenError unless the caller's role in the restaurant has the permission. Returns the membership. */
+/**
+ * Throws ForbiddenError unless the caller's role in the restaurant has the permission, and RestaurantSuspendedError when the
+ * caller is a member of a paused or archived restaurant (spec 2026-11-04-platform-admin-and-multi-venue, R6: reads too).
+ * A stranger gets ForbiddenError either way: the status of a restaurant is no business of a non-member. Returns the membership.
+ */
 export function authorize(principal: Principal, slug: string, permission: Permission): Membership {
   const m = membershipFor(principal, slug);
-  if (!m || !can(m.role, permission)) throw new ForbiddenError();
+  if (!m) throw new ForbiddenError();
+  if (!isServable(m.restaurantStatus)) throw new RestaurantSuspendedError();
+  if (!can(m.role, permission)) throw new ForbiddenError();
   return m;
+}
+
+/**
+ * What a platform administrator may do (spec 2026-11-04-platform-admin-and-multi-venue, R2). A separate list from
+ * `Permission`: `can(role, …)` knows none of these, and the platform role gives no access to a restaurant's dashboard (Q2).
+ * Other epics append their names (E15: `platform.billing.view`, `platform.billing.manage`).
+ */
+export type PlatformPermission = 'platform.view' | 'platform.restaurants.manage' | 'platform.organizations.manage' | 'platform.audit.view';
+export const PLATFORM_PERMISSIONS: readonly PlatformPermission[] = ['platform.view', 'platform.restaurants.manage', 'platform.organizations.manage', 'platform.audit.view'];
+
+/** Staff may do everything on the platform (every `platform.*` name); everyone else, a restaurant's owner included, nothing. */
+export const canPlatform = (principal: Pick<Principal, 'platform'>, permission: PlatformPermission): boolean =>
+  principal.platform.staff === true && permission.startsWith('platform.');
+
+/** Throws ForbiddenError unless the caller is platform staff with the permission. */
+export function authorizePlatform(principal: Pick<Principal, 'platform'>, permission: PlatformPermission): void {
+  if (!canPlatform(principal, permission)) throw new ForbiddenError();
 }

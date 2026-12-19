@@ -22,6 +22,13 @@ Wzór wpisu (w bloku kodu, więc skrypt go nie czyta):
 
 ## [Unreleased]
 
+### Status lokalu jest egzekwowany, a slugi `platform` i `org` są zarezerwowane (#237)
+
+- **Kogo dotyczy:** operatora instalacji, w której jakiś lokal ma slug `platform` albo `org` lub status `paused` / `archived` ustawiony wcześniej ręcznie; gości i personelu takiego lokalu. Instalacji bez takich lokali nic nie dotyczy.
+- **Co się zmienia:** migracja `Migration20261205110001_platform_staff_and_audit_log` zatrzymuje się bez zmian, gdy lokal używa zarezerwowanego sluga. Lokal `paused` lub `archived` przestaje obsługiwać gości (G15, 403 `restaurant_unavailable`) i panel (403 `restaurant_suspended`); dotąd status był ignorowany.
+- **Co zrobić:** przed wdrożeniem uruchomić `docker compose run --rm migrate npm run restaurants:check-reserved` i zmienić slug wskazanego lokalu (unieważnia wydrukowane kody QR, BACKWARD_COMPATIBILITY.md §1); sprawdzić `select slug, status from restaurant where status in ('paused', 'archived')` i świadomie ustawić `active` lokalom, które mają dalej działać (docs/DEPLOYMENT.md §5).
+- **Wycofanie:** poprzedni obraz (docs/DEPLOYMENT.md §10.3, ścieżka A, uwaga „Wycofanie poniżej E14 F1”): starszy kod znów ignoruje status, więc lokal wstrzymany byłby publiczny; kolumny i tabela `audit_log` zostają.
+
 ## [0.4.0] - 2026-11-27
 
 ### Import: kolumna kosztu zakupu nigdy nie jest ceną (#200)

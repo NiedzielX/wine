@@ -5,6 +5,8 @@ import { parseSessionId, type GuestSessionRef, type GuestSessionSource, type Usa
 import type { QueryInput } from '../../guest/prefs';
 import type { Clock, IdGenerator } from '../../ports/runtime';
 import type { GuestInteractionInput, Repositories } from '../../ports/repositories';
+import type { RestaurantStatus } from '../../domain/types';
+import { restaurantAvailability } from '../restaurants/availability';
 
 /** How a wine was placed when the guest saw it, as in the public API (`tier`). */
 export type UsageTier = 'sommelier_primary' | 'sommelier' | 'engine';
@@ -77,9 +79,11 @@ export class UsageEventService {
   /**
    * Stores the page's events in one write. A new guest session (not staff) gets `guest_session_started` first, in the
    * same write, so a session never has events without its start. Every event carries `menuVersion` (the restaurant's
-   * `publishedAt`), the engine version and the time of the clock. Nothing to store → no write.
+   * `publishedAt`), the engine version and the time of the clock. Nothing to store → no write, and nothing is stored
+   * for a restaurant guests may not use (paused, archived: spec 2026-11-04-platform-admin-and-multi-venue, R5).
    */
-  async record(restaurant: { id: string; publishedAt: string | null }, session: GuestSessionRef, events: UsageEvent[]): Promise<void> {
+  async record(restaurant: { id: string; publishedAt: string | null; status: RestaurantStatus }, session: GuestSessionRef, events: UsageEvent[]): Promise<void> {
+    if (!restaurantAvailability(restaurant).available) return;
     const createdAt = this.deps.clock.now();
     const base = { sessionId: session.id, engineVersion: ENGINE_VERSION, createdAt };
     const menuVersion = restaurant.publishedAt;

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { apiError, PUBLIC_CACHE } from '@/server/api';
+import { apiError, PUBLIC_CACHE, restaurantUnavailable } from '@/server/api';
 import { handlePublic } from '@/server/api-auth';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,8 @@ const CATEGORIES = ['Starters', 'Mains', 'Desserts'];
 export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params;
   return handlePublic(req, { route: '/api/v1/public/restaurants/{slug}/menu', write: false, rateLimit: 'public-api' }, async ({ c }) => {
+    const closed = await restaurantUnavailable(c, slug);
+    if (closed) return closed;
     const menu = await c.catalogService.publishedMenu(slug);
     if (!menu) return apiError(404, 'not_found', 'Restaurant not found.');
     const coverage = await c.catalogService.pairingCoverage(menu.restaurant.id);

@@ -9,6 +9,7 @@ import type { Locale } from '../../i18n/locale';
 import { localizeDish, localizePairing, localizeRestaurant, localizeWine } from '../../i18n/content';
 import type { Pairing } from '../../domain/types';
 import { loadPublishedView, type PublishedView } from '../publishing/published-view';
+import { servableBySlug } from '../restaurants/availability';
 
 export type RecommendationServiceDeps = Pick<Repositories, 'restaurantRepository' | 'dishRepository' | 'wineRepository' | 'pairingRepository' | 'publishRepository'>;
 
@@ -42,10 +43,11 @@ export class RecommendationService {
 
   /**
    * What guests see (spec 2026-11-04-panel-completion, R2): the dishes, wines, profiles, pairings and translations of
-   * the publish. Every answer of this service is computed on it, never on the working data.
+   * the publish. Every answer of this service is computed on it, never on the working data. A restaurant guests may not
+   * use (paused, archived: spec 2026-11-04-platform-admin-and-multi-venue, R5) has no view, and its published view is never read (R17a).
    */
   private async view(slug: string): Promise<PublishedView | null> {
-    const restaurant = await this.repos.restaurantRepository.findBySlug(slug);
+    const restaurant = await servableBySlug(this.repos.restaurantRepository, slug);
     return restaurant ? loadPublishedView(this.repos, restaurant) : null;
   }
 

@@ -3,6 +3,7 @@ import { recommendationCodeContract } from './recommendation-code-contract';
 import { seedUsageEvents } from './usage-events';
 import { salesContract } from './sales-contract';
 import { proofLaunchContract } from './proof-launch-contract';
+import { platformContract } from './platform-contract';
 import type { DemoDataset } from '../demo/dataset';
 import { DEFAULT_RESTAURANT_SETTINGS, type OpportunityDismissal } from '../domain/types';
 import type { GuestInteractionInput, Repositories } from '../ports/repositories';
@@ -357,5 +358,8 @@ export function repositoryContract(
     /* ---------- sales lines (spec 2026-10-15-pos-sales-import-attach-rate) ---------- */
     salesContract(t, () => ({ repos, ds }));
     proofLaunchContract(t, () => ({ repos, ds, secondRestaurant }));
+
+    /* ---------- platform: status with audit, staff (spec 2026-11-04-platform-admin-and-multi-venue, AC4, AC5, AC7) ---------- */
+    platformContract(t, () => ({ repos, ds, secondRestaurant }));
   });
 }

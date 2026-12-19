@@ -4,6 +4,15 @@ Format wg [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), po polsku ja
 
 ## [Unreleased]
 
+### Platforma: fundament (E14 F1, spec `2026-11-04-platform-admin-and-multi-venue`)
+- Status lokalu działa: lokal wstrzymany (`paused`) albo zarchiwizowany nie obsługuje gości (strony `/r/{slug}/…` pokazują ekran **G15** „Rekomendacje są chwilowo niedostępne” / „Recommendations are not available right now”, 200, `noindex`, `no-store`, tylko nazwa lokalu; publiczne API odpowiada 403 `restaurant_unavailable`), a jego personel dostaje 403 `restaurant_suspended` na każdej trasie i ekran „Account paused” w panelu; lokal `onboarding` i `active` działa jak dotąd. Obcy lokal nadal widzi zwykłe `forbidden`, bez statusu (T-45, scenariusze `security-039`, `security-040`) (#237).
+- Administrator platformy to flaga `app_user.is_staff` (polecenia operatora `npm run platform:grant-staff` / `platform:revoke-staff`), uprawnienia platformy w osobnej tabeli (`canPlatform` / `authorizePlatform`); `/auth/me` zwraca `platform.staff` i `restaurantStatus` członkostwa. Panelu platformy jeszcze nie ma (F2): konto staff bez lokalu widzi komunikat `no_panel_access` (#237).
+- Dziennik `audit_log` (tylko dopisywanie, akcje i klucze szczegółów z białej listy) zapisywany w tej samej transakcji co zmiana statusu lokalu i flagi staff; migracja `Migration20261205110001_platform_staff_and_audit_log` (`is_staff`, `restaurant.status_version`, `audit_log`) (#237).
+- Zarezerwowane slugi `platform` i `org`: `restaurant:create` ich nie przyjmie, migracja zatrzymuje się bez zmian, gdy lokal już ich używa; `npm run restaurants:check-reserved` sprawdza bazę przed wdrożeniem (#237).
+
+### Poprawki
+- Zalogowane konto bez panelu (staff przed F2, zdezaktywowany członek) nie krąży już między `/admin` a `/admin/login?error=no_panel_access`: strona logowania pokazuje komunikat zamiast przekierowania (#237).
+
 ## [1.0.0] - 2026-11-28
 
 ### Bezpieczeństwo

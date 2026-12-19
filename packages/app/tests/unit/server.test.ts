@@ -241,7 +241,7 @@ describe('containers, scopes and guest page helpers', () => {
   });
 
   it('a guest page reads its preferences and builds links with them', async () => {
-    const ctx = await guestContext(Promise.resolve({ serving: 'glass', styles: ['red'] }));
+    const ctx = await guestContext(Promise.resolve({ serving: 'glass', styles: ['red'] }), { slug: 'halka' });
     expect(ctx.prefs.serving).toBe('glass');
     expect(hrefWith('/r/halka/menu', ctx.prefs, { dish: 'd1' })).toContain('dish=d1');
     expect(hrefWith('/r/halka/menu', ctx.prefs)).toContain('serving=glass');

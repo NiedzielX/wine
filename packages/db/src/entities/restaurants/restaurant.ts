@@ -15,6 +15,11 @@ export const RestaurantEntity = defineEntity({
     wineDirector: p.string(),
     settings: p.json<RestaurantSettings>(),
     status: p.enum(['onboarding', 'active', 'paused', 'archived'] as const).default('onboarding'),
+    /**
+     * the `expectedVersion` of the life-cycle commands (spec 2026-11-04-platform-admin-and-multi-venue, R7): raised only by a
+     * status change (`PgPlatformWriteRepository`), never by an edit of the restaurant's details, so those give no false conflicts
+     */
+    statusVersion: p.integer().default(1),
     publishedAt: p.datetime().nullable(),
     externalRefs: p.json<Record<string, string>>().nullable(),
     /** the language of the base content fields, `pl` or `en` (spec 2026-10-15-bilingual-content, R2) */

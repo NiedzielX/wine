@@ -1,3 +1,5 @@
+import type { RestaurantStatus } from '../domain/types';
+
 export type Role = 'owner' | 'manager' | 'sommelier' | 'waiter';
 
 /** Who performs a change: the id goes to the audit trail, the name is shown in the dashboard. */
@@ -16,6 +18,11 @@ export interface AuthUser {
   /** ISO time until which logins are refused, or null */
   lockedUntil: string | null;
   lastLoginAt: string | null;
+  /**
+   * A platform administrator (spec 2026-11-04-platform-admin-and-multi-venue, Q1, R1): set and cleared only by the operator
+   * commands `platform:grant-staff` / `platform:revoke-staff`, never from the UI. Gives no access to any restaurant's dashboard (Q2).
+   */
+  isStaff: boolean;
 }
 
 export interface Membership {
@@ -23,6 +30,8 @@ export interface Membership {
   restaurantSlug: string;
   restaurantName: string;
   role: Role;
+  /** read at every `authenticate`: a paused or archived restaurant refuses its staff from the next request (R6) */
+  restaurantStatus: RestaurantStatus;
 }
 
 export type MembershipStatus = 'active' | 'deactivated';
@@ -110,6 +119,8 @@ export interface SessionRecord {
 export interface Principal {
   user: { id: string; email: string; name: string };
   memberships: Membership[];
+  /** the platform role (R1): `staff` from `AuthUser.isStaff`, read at every `authenticate` */
+  platform: { staff: boolean };
   session: { id: string; csrfToken: string; expiresAt: string };
 }
 

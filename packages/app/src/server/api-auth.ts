@@ -42,6 +42,8 @@ export function fromDomainError(e: unknown): NextResponse | null {
     case 'NoPanelAccessError':
     case 'ShowcaseReadOnlyError':
     case 'TeamHierarchyError':
+    // a paused or archived restaurant (spec E14 R6): reads and writes of its dashboard API, without a body of the restaurant
+    case 'RestaurantSuspendedError':
     case 'ForbiddenError': return apiError(403, d.code, d.message);
     case 'InvalidTokenError':
     case 'NotFoundError': return apiError(404, d.code, d.message);

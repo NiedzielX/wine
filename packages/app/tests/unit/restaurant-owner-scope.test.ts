@@ -23,6 +23,9 @@ async function newOwner(): Promise<{ cookie: string; token: string; csrf: string
     const template = store.users.find((u) => u.email === 'marta@halka.pl')!;     // same hash, hence the same (public demo) password
     const id = '00000000-0000-4000-8000-0000000000a1';
     if (!store.users.some((u) => u.id === id)) {
+      // the restaurant row too, as the command writes it (`onboarding`): a membership is read with its restaurant's status (E14 R6)
+      const restaurants = (scope.cradle.restaurantRepository as unknown as { store: MemoryStore }).store.restaurants;
+      if (!restaurants.some((r) => r.slug === NEW_SLUG)) restaurants.push({ ...restaurants[0], id: '00000000-0000-4000-8000-0000000000b1', slug: NEW_SLUG, name: 'Bistro Nad Wisłą', status: 'onboarding', publishedAt: null });
       store.users.push({ ...template, id, email: 'anna@example.com', name: 'Anna Nowak' });
       store.memberships.push({ userId: id, restaurantId: '00000000-0000-4000-8000-0000000000b1', restaurantSlug: NEW_SLUG, restaurantName: 'Bistro Nad Wisłą', role: 'owner',
         membershipId: '00000000-0000-4000-8000-0000000000c1', status: 'active', version: 1, createdAt: '2026-10-20T08:00:00.000Z', deactivatedAt: null, deactivatedBy: null });

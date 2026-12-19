@@ -91,7 +91,7 @@ describe('InvitationService: inviting (AC8, AC24)', () => {
   it('wrong scope: the owner of one restaurant cannot list, revoke or see the invitations of another', async () => {
     const issued = await t.invitations.invite(SLUG, { email: 'a@b.test', role: 'sommelier' }, t.owner);
     const halkaOwner: Actor = { id: 'aaaaaaaa-0000-4000-8000-000000000001', name: 'Halka Owner' };
-    t.store.users.push({ id: halkaOwner.id, email: 'owner@halka.test', name: halkaOwner.name, passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+    t.store.users.push({ id: halkaOwner.id, email: 'owner@halka.test', name: halkaOwner.name, passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     t.store.memberships.push({ userId: halkaOwner.id, membershipId: 'aaaaaaaa-0000-4000-8000-000000000002', restaurantId: t.data.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'owner', status: 'active', version: 1, createdAt: '2026-10-01T07:00:00.000Z', deactivatedAt: null, deactivatedBy: null });
     expect(await t.invitations.list('halka', halkaOwner)).toEqual([]);
     // the invitation id through the other restaurant's slug is "not found", and it is still pending
@@ -203,7 +203,7 @@ describe('InvitationService: accepting (AC7, AC8, AC24)', () => {
   it('a person who joined by other means gets already_member and the link stays unused', async () => {
     const issued = await t.invitations.invite(SLUG, { email: 'sneaky@example.test', role: 'sommelier' }, t.owner);
     // the account appears with a membership here before the link is used (what an organisation of E14 will do)
-    t.store.users.push({ id: 'bbbbbbbb-0000-4000-8000-000000000001', email: 'sneaky@example.test', name: 'S', passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+    t.store.users.push({ id: 'bbbbbbbb-0000-4000-8000-000000000001', email: 'sneaky@example.test', name: 'S', passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     t.store.memberships.push({ userId: 'bbbbbbbb-0000-4000-8000-000000000001', membershipId: 'bbbbbbbb-0000-4000-8000-000000000002', restaurantId: t.second.restaurantId, restaurantSlug: SLUG, restaurantName: 'Second Table', role: 'sommelier', status: 'active', version: 1, createdAt: '2026-10-05T07:00:00.000Z', deactivatedAt: null, deactivatedBy: null });
     await expect(t.invitations.accept({ token: issued.token }, { userId: 'bbbbbbbb-0000-4000-8000-000000000001', email: 'sneaky@example.test' })).rejects.toMatchObject({ name: 'AlreadyMemberError', code: 'already_member' });
     expect(await t.invitations.offer(issued.token)).not.toBeNull();
@@ -270,7 +270,7 @@ describe('the platform flag and the inviter that is gone (review majors 1 and 2)
     const platform = { id: 'cccccccc-0000-4000-8000-000000000001', name: 'Platform Admin', isStaff: true };
     const issued = await t.invitations.inviteOwner(platform, t.data.restaurant.id, 'late-founder@halka.test');
     // an owner appears through some other path (E14's organisation, an operator command)
-    t.store.users.push({ id: 'dddddddd-0000-4000-8000-000000000001', email: 'operator-made@halka.test', name: 'Op', passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+    t.store.users.push({ id: 'dddddddd-0000-4000-8000-000000000001', email: 'operator-made@halka.test', name: 'Op', passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     t.store.memberships.push({ userId: 'dddddddd-0000-4000-8000-000000000001', membershipId: 'dddddddd-0000-4000-8000-000000000002', restaurantId: t.data.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'owner', status: 'active', version: 1, createdAt: '2026-10-05T07:00:00.000Z', deactivatedAt: null, deactivatedBy: null });
     expect(await t.invitations.offer(issued.token)).toBeNull();
     await expect(t.invitations.accept({ token: issued.token, name: 'F', password: PASSWORD }, null)).rejects.toMatchObject({ name: 'InvalidTokenError', code: 'invalid_token' });
@@ -281,7 +281,7 @@ describe('the platform flag and the inviter that is gone (review majors 1 and 2)
     const platform = { id: 'cccccccc-0000-4000-8000-000000000001', name: 'Platform Admin', isStaff: true };
     const issued = await t.invitations.inviteOwner(platform, t.data.restaurant.id, 'consistent@halka.test');
     // afterwards the platform account becomes an active manager of that restaurant
-    t.store.users.push({ id: platform.id, email: 'platform@example.test', name: platform.name, passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+    t.store.users.push({ id: platform.id, email: 'platform@example.test', name: platform.name, passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     t.store.memberships.push({ userId: platform.id, membershipId: 'dddddddd-0000-4000-8000-000000000003', restaurantId: t.data.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'manager', status: 'active', version: 1, createdAt: '2026-10-05T07:00:00.000Z', deactivatedAt: null, deactivatedBy: null });
     await expect(t.invitations.inviteOwner(platform, t.data.restaurant.id, 'another@halka.test')).rejects.toMatchObject({ name: 'ForbiddenError' });
     expect(await t.invitations.offer(issued.token)).toBeNull();
@@ -295,7 +295,7 @@ describe('the platform flag and the inviter that is gone (review majors 1 and 2)
 describe('e-mail case (review minor 8): both sides are compared in lower case', () => {
   it('a legacy account stored in mixed case is a member for the invitation check and an existing account at accept', async () => {
     const t = build();
-    const legacy = (id: string, email: string) => t.store.users.push({ id, email, name: 'Legacy', passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+    const legacy = (id: string, email: string) => t.store.users.push({ id, email, name: 'Legacy', passwordHash: 'x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     legacy('eeeeeeee-0000-4000-8000-000000000001', 'Legacy.Member@Example.test');
     t.store.memberships.push({ userId: 'eeeeeeee-0000-4000-8000-000000000001', membershipId: 'eeeeeeee-0000-4000-8000-000000000002', restaurantId: t.second.restaurantId, restaurantSlug: SLUG, restaurantName: 'Second Table', role: 'sommelier', status: 'active', version: 1, createdAt: '2026-10-05T07:00:00.000Z', deactivatedAt: null, deactivatedBy: null });
     await expect(t.invitations.invite(SLUG, { email: 'legacy.member@example.test', role: 'sommelier' }, t.owner)).rejects.toMatchObject({ name: 'AlreadyMemberError' });

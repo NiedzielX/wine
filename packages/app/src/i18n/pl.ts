@@ -390,6 +390,10 @@ export const pl = {
       text: 'Link nie prowadzi do restauracji ani do dania z dzisiejszego menu. Zeskanuj ponownie kod QR na stoliku albo zapytaj kelnera.',
       action: 'Otwórz menu'
     },
+    unavailable: {
+      title: 'Rekomendacje są chwilowo niedostępne',
+      text: (restaurant) => `Rekomendacje win restauracji ${restaurant} są chwilowo niedostępne. Zapytaj kelnera o radę.`
+    },
     howItWorks: {
       title: 'Jak dobieramy wino',
       lead: (restaurant: string) => `Prostymi słowami: jak dobieramy wino do Twojego dania w restauracji ${restaurant}.`,
@@ -578,6 +582,11 @@ export const pl = {
     forbidden: {
       title: 'Brak dostępu',
       text: 'Twoje konto nie ma dostępu do panelu tej restauracji. Poproś właściciela o dodanie albo zaloguj się na inne konto.',
+      back: 'Wstecz'
+    },
+    suspended: {
+      title: 'Konto wstrzymane',
+      text: (restaurant) => `Konto restauracji ${restaurant} jest wstrzymane. Skontaktuj się z obsługą, aby je wznowić.`,
       back: 'Wstecz'
     },
     notFound: {

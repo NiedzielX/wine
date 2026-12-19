@@ -160,10 +160,20 @@ export interface RestaurantSettings {
 
 export const DEFAULT_RESTAURANT_SETTINGS: RestaurantSettings = { showUnreviewed: true, showScores: true };
 
+/**
+ * The life cycle of a restaurant (spec 2026-11-04-platform-admin-and-multi-venue, R4): `onboarding` and `active` serve
+ * guests and staff; `paused` and `archived` serve nobody (G15 for guests, `restaurant_suspended` for staff). The table's
+ * CHECK lists the same names.
+ */
+export type RestaurantStatus = 'onboarding' | 'active' | 'paused' | 'archived';
+export const RESTAURANT_STATUSES: readonly RestaurantStatus[] = ['onboarding', 'active', 'paused', 'archived'];
+
 export interface Restaurant {
   id: string;
   slug: string;
   name: string;
+  /** read by `restaurantAvailability` before anything else of the restaurant is shown (R5, R17a) */
+  status: RestaurantStatus;
   tagline: string;
   address: string;
   city: string;

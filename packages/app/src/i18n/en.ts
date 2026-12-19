@@ -511,6 +511,11 @@ export const en = {
       text: 'The link doesn’t match a restaurant or a dish on tonight’s menu. Scan the QR code on your table again or ask your waiter.',
       action: 'Open the menu'
     },
+    /** G15 (spec 2026-11-04-platform-admin-and-multi-venue, Q4): a paused or archived restaurant; never the reason, never "AI" */
+    unavailable: {
+      title: 'Recommendations are not available right now',
+      text: (restaurant: string) => `The wine recommendations of ${restaurant} are temporarily unavailable. Please ask your waiter for advice.`
+    },
     /**
      * G12 "How we pick your wine" (spec 2026-10-16-how-it-works-explanations, R9): the long, calm version. Numbers from
      * `facts` (ENGINE_FACTS), variants from the live settings, at most 350 words in every variant.
@@ -703,6 +708,12 @@ export const en = {
     forbidden: {
       title: 'No access',
       text: 'Your account has no access to this restaurant’s dashboard. Ask the owner to add you, or sign in with another account.',
+      back: 'Back'
+    },
+    /** a paused or archived restaurant (spec 2026-11-04-platform-admin-and-multi-venue, R6): the 403 of its whole dashboard */
+    suspended: {
+      title: 'Account paused',
+      text: (restaurant: string) => `The account of ${restaurant} is paused. Contact support to resume it.`,
       back: 'Back'
     },
     notFound: {
