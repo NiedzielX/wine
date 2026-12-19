@@ -68,6 +68,8 @@ PostgreSQL + MikroORM, migracje w `packages/db/src/migrations/` (`Migration<YYYY
 
 **Tabela addytywna z 2026-11-22** (spec `2026-11-18-owner-proof-report`, krok 3, migracja `Migration20261122161134_proof_launch_day`): tabela `proof_launch_day` (dziennik dnia uruchomienia raportu wyników), istniejące tabele bez zmian, bez backfillu; `down` usuwa tabelę (tylko dev i test; w produkcji wycofanie to poprzedni obraz, a tabela zostaje, bo poprzedni obraz jej nie czyta).
 
+**Kolumny i tabela addytywne z 2026-12-05** (spec `2026-11-04-platform-admin-and-multi-venue`, F1, migracja `Migration20261205110001_platform_staff_and_audit_log`): `app_user.is_staff` (boolean, domyślnie `false`), `restaurant.status_version` (int, domyślnie 1) i tabela `audit_log` (tylko dopisywanie; kontraktem są nazwy kolumn, nazwy akcji i klucze `details` z białej listy w `core`). Wartości `restaurant.status` (`onboarding`, `active`, `paused`, `archived`, `CHECK` z migracji początkowej) są odtąd egzekwowane: `paused` i `archived` zamykają lokal dla gości i personelu, więc zmiana ich znaczenia jest łamiąca. Migracja odmawia (nic nie zmienia), gdy lokal ma zarezerwowany slug `platform` lub `org` (UPGRADE_NOTES.md). `down` usuwa tabelę i kolumny (tylko dev i test; w produkcji wycofanie to poprzedni obraz, docs/DEPLOYMENT.md §10.3).
+
 ## 4. Konfiguracja i zmienne środowiskowe
 
 Źródła: [.env.example](.env.example), [packages/core/src/config/env.ts](packages/core/src/config/env.ts).
@@ -91,6 +93,8 @@ PostgreSQL + MikroORM, migracje w `packages/db/src/migrations/` (`Migration<YYYY
 | Ciasteczko `wm_lang` (`pl` / `en`, język panelu; httpOnly, SameSite=Lax, `Secure` w produkcji, `Path=/admin`, 1 rok; od 2026-10-15) — czytane tylko dla `/admin/*`, nigdy na stronach gościa | [packages/app/src/server/lang-cookie.ts](packages/app/src/server/lang-cookie.ts), `src/proxy.ts` | zmiana nazwy lub wartości (użytkownicy wracają do języka przeglądarki), czytanie go na trasach gościa |
 | CLI `npm run restaurant:create -- --name --slug --address --city --wine-director --owner-email --owner-name [--allow-existing-account]`, hasło z `USER_PASSWORD` (min. 12 znaków, tylko gdy konto powstaje), kod wyjścia `0` / `1`, bez danych demo i bez odczytu `DATA_SOURCE` (spec E05-S01) | `packages/db/scripts/create-restaurant.ts`, `restaurant-bootstrap.ts` | zmiana flag, kodów wyjścia lub semantyki `USER_PASSWORD` i `--allow-existing-account`; skrypty wdrożeniowe sprawdzają `!= 0` |
 | CLI `npm run user:create -- --email --name --role --restaurant`, hasło z `USER_PASSWORD` (min. 12 znaków) | `packages/db/scripts/create-user.ts` | zmiana flag lub zachowania dla istniejącego konta |
+| CLI `npm run platform:grant-staff -- --email …` / `platform:revoke-staff -- --email …` (od 2026-12-19, E14 F1), kod wyjścia `0` / `1`, wpis w `audit_log` w tej samej transakcji; `npm run restaurants:check-reserved` (kod `≠ 0`, gdy lokal ma zarezerwowany slug) | `packages/db/scripts/` | zmiana flag, kodów wyjścia lub zapis bez wpisu w dzienniku |
+| Kody błędów `restaurant_unavailable` (publiczne API, 403) i `restaurant_suspended` (członek lokalu `paused` / `archived`, 403), pole `platform.staff` i `memberships[].restaurantStatus` w `/auth/me` (od 2026-12-19, E14 F1) | `packages/core/src/auth/`, `packages/app/src/server/` | zmiana nazwy kodu, ujawnienie statusu osobie spoza lokalu, usunięcie pola |
 
 **Ścieżka:** zmiana ról lub uprawnień wymaga specyfikacji, aktualizacji [docs/USER_ROLES.md](docs/USER_ROLES.md), testu ścieżki odmowy i drugiej osoby w review.
 

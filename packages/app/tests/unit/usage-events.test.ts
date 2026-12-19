@@ -114,7 +114,7 @@ describe('shouldRecord: only a guest\'s own page views (R6, AC6, AC6b)', () => {
 });
 
 describe('trackUsage: the write after the response (R5, AC3)', () => {
-  const restaurant = { id: '00000000-0000-4000-8000-000000000001', publishedAt: null };
+  const restaurant = { id: '00000000-0000-4000-8000-000000000001', publishedAt: null, status: 'active' as const };
   const session = { id: SID, isNew: true, source: 'link' as const };
 
   it('a failing repository is logged as a warning and never reaches the page', async () => {

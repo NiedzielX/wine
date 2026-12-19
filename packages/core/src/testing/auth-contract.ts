@@ -2,6 +2,7 @@ import type { ContractRunner } from './contract-types';
 import type { DemoDataset } from '../demo/dataset';
 import type { SessionRecord } from '../auth/types';
 import type { AuthRepository } from '../ports/auth';
+import type { RestaurantStatus } from '../domain/types';
 
 /**
  * Behaviour every AuthRepository must have (memory and PostgreSQL): the failed-login counter and
@@ -16,23 +17,37 @@ const session = (userId: string, over: Partial<SessionRecord> = {}): SessionReco
   createdAt: NOW, expiresAt: at(3_600_000), ...over
 });
 
-export function authContract(name: string, setup: () => Promise<{ repo: AuthRepository; dataset: DemoDataset }>, t: ContractRunner): void {
+export function authContract(
+  name: string,
+  setup: () => Promise<{ repo: AuthRepository; dataset: DemoDataset; setRestaurantStatus: (restaurantId: string, status: RestaurantStatus) => Promise<void> }>,
+  t: ContractRunner
+): void {
   t.describe(`auth contract: ${name}`, () => {
     let repo: AuthRepository;
     let ds: DemoDataset;
-    t.beforeEach(async () => { ({ repo, dataset: ds } = await setup()); });
+    let setRestaurantStatus: (restaurantId: string, status: RestaurantStatus) => Promise<void>;
+    t.beforeEach(async () => { ({ repo, dataset: ds, setRestaurantStatus } = await setup()); });
     const marta = () => ds.users.find((u) => u.key === 'marta')!;
     const lock = { maxAttempts: 3, lockMs: 900_000 };
 
     t.it('finds a user by e-mail with the password hash, and nobody else', async () => {
       const u = (await repo.findUserByEmail('marta@halka.pl'))!;
-      t.expect(u).toMatchObject({ id: marta().id, name: 'Marta Wierzbicka', passwordHash: marta().passwordHash, failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+      t.expect(u).toMatchObject({ id: marta().id, name: 'Marta Wierzbicka', passwordHash: marta().passwordHash, failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
       t.expect(await repo.findUserByEmail('nobody@halka.pl')).toBeNull();
     });
 
     t.it('lists the restaurants a user can access, with the role', async () => {
-      t.expect(await repo.membershipsOf(marta().id)).toEqual([{ restaurantId: ds.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'sommelier' }]);
+      t.expect(await repo.membershipsOf(marta().id)).toEqual([{ restaurantId: ds.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'sommelier', restaurantStatus: 'active' }]);
       t.expect(await repo.membershipsOf('00000000-0000-4000-8000-00000000dead')).toEqual([]);
+    });
+
+    t.it('reads the restaurant status at every call: a pause shows on the next lookup (spec E14 R6)', async () => {
+      await setRestaurantStatus(ds.restaurant.id, 'paused');
+      t.expect((await repo.membershipsOf(marta().id)).map((m) => m.restaurantStatus)).toEqual(['paused']);
+      await setRestaurantStatus(ds.restaurant.id, 'archived');
+      t.expect((await repo.membershipsOf(marta().id)).map((m) => m.restaurantStatus)).toEqual(['archived']);
+      await setRestaurantStatus(ds.restaurant.id, 'onboarding');
+      t.expect((await repo.membershipsOf(marta().id)).map((m) => m.restaurantStatus)).toEqual(['onboarding']);
     });
 
     t.it('counts failed logins and locks the account at the limit', async () => {

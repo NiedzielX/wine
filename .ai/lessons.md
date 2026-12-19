@@ -9,6 +9,7 @@ Format linii (najnowsze na górze):
 
 ## Aktywne
 
+- [2026-12-19] [Konto z sesją, ale bez panelu, nie może krążyć między `/admin` a logowaniem](lessons/2026-12-19-signed-in-without-panel-redirect-loop.md) — strona docelowa odmowy (`?error=no_panel_access`) pokazuje komunikat zamiast odsyłać z powrotem; nowa droga do sesji ma sprawdzoną ścieżkę `/admin`.
 - [2026-12-04] [Menu do importu ma bazową treść po angielsku, a polską w kolumnach `_pl`](lessons/2026-12-04-draft-profiles-need-english-text.md) — szkice profili rozpoznają tylko angielskie słowa: opis bazowy po angielsku, oryginał w `name_pl`/`description_pl`, sprawdź symulacją.
 - [2026-11-27] [Ochrona `main` ma `strict`: scalanie szeregowe](lessons/2026-11-27-strict-branch-protection-serial-merges.md) — jeden PR na pełny przebieg CI; wyniki czytaj dla SHA nowego commitu, po restarcie sesji sprawdź stan PR-ów.
 - [2026-11-27] [Niezależny przegląd poprawki `risk-high` przed scaleniem](lessons/2026-11-27-independent-review-before-merging-high-risk-fix.md) — heurystyki nazw kolumn testuj bez nagłówka, z wielowierszowym nagłówkiem i fałszywymi trafieniami w obie strony.

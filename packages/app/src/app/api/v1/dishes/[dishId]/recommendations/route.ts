@@ -1,6 +1,6 @@
 import { ENGINE_VERSION, parseGuestPrefs } from '@wine-match/core';
 import { NextResponse, type NextRequest } from 'next/server';
-import { apiError, PUBLIC_CACHE } from '@/server/api';
+import { apiError, PUBLIC_CACHE, restaurantUnavailable } from '@/server/api';
 import { handlePublic } from '@/server/api-auth';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +20,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ dishId: str
     const q = req.nextUrl.searchParams;
     const slug = q.get('restaurant');
     if (!slug) return apiError(422, 'validation_failed', 'Query parameter "restaurant" is required.', { restaurant: 'required' });
+    const closed = await restaurantUnavailable(c, slug);
+    if (closed) return closed;
     const limit = Math.min(MAX_LIMIT, Math.max(1, Number(q.get('limit') ?? 4) || 4));
     const data = await c.recommendationService.forDish(slug, dishId, parseGuestPrefs(Object.fromEntries(q)), limit);
     if (!data) return apiError(404, 'not_found', 'Restaurant or published dish not found.');

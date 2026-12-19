@@ -9,6 +9,7 @@ import type { Clock, IdGenerator } from '../../ports/runtime';
 import { codeFromUuid, normalizeCode, type CodeLength } from '../../recommendation-code/code-format';
 import { serviceDay, shiftServiceDay } from '../../recommendation-code/service-day';
 import { loadPublishedView } from '../publishing/published-view';
+import { servableBySlug } from '../restaurants/availability';
 
 /** At most this many recommendations per guest session and service day (R13): a loop over `table=` cannot drain the code space. */
 export const MAX_CODES_PER_SESSION_DAY = 30;
@@ -87,7 +88,8 @@ export class RecommendationCodeService {
    */
   async issue(slug: string, input: IssueCodeInput): Promise<IssuedCode | null> {
     const { restaurantRepository, recommendationCodeRepository: codes } = this.deps;
-    const restaurant = await restaurantRepository.findBySlug(slug);
+    // a paused or archived restaurant issues nothing (spec 2026-11-04-platform-admin-and-multi-venue, R5)
+    const restaurant = await servableBySlug(restaurantRepository, slug);
     if (!restaurant) return null;
     // what guests see (spec 2026-11-04-panel-completion, R2): a wine or dish outside the published view gets no code
     const view = await loadPublishedView(this.deps, restaurant);
@@ -198,7 +200,8 @@ export class RecommendationCodeService {
   private async find(slug: string, rawCode: string): Promise<{ restaurantId: string; day: string; code: string } | null> {
     const code = normalizeCode(rawCode);
     if (!code) return null;
-    const restaurant = await this.deps.restaurantRepository.findBySlug(slug);
+    // G9 of a paused or archived restaurant: no code is found, confirmed or undone (R5); the same null as an unknown slug
+    const restaurant = await servableBySlug(this.deps.restaurantRepository, slug);
     if (!restaurant) return null;
     return { restaurantId: restaurant.id, day: serviceDay(this.deps.clock.now()), code };
   }

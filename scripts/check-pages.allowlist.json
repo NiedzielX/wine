@@ -7,6 +7,11 @@
       "reason": "Root layout of the whole dashboard, also of the public sign-in and invitation pages: reads only the language (getI18n), no restaurant data."
     },
     {
+      "file": "packages/app/src/app/(admin)/admin/forbidden.tsx",
+      "functions": ["default"],
+      "reason": "The 403 view of the dashboard (Next.js forbidden()) renders only after a gate has refused: it reads the caller's own session (forbiddenReason via getPrincipal) to tell 'Account paused' from 'No access' (spec 2026-11-04-platform-admin-and-multi-venue, R6), and names a restaurant only when the caller is its member; a stranger learns nothing, no restaurant data is read."
+    },
+    {
       "file": "packages/app/src/app/(admin)/admin/page.tsx",
       "functions": ["default"],
       "reason": "/admin reads only the caller's own session (getPrincipal) and redirects to the caller's own restaurant or to sign-in; no slug, no restaurant data."

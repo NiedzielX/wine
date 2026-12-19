@@ -1,6 +1,6 @@
 import { ENGINE_VERSION, parseGuestPrefs, tableRecommendationSchema } from '@wine-match/core';
 import { NextResponse, type NextRequest } from 'next/server';
-import { apiError, publicWine } from '@/server/api';
+import { apiError, publicWine, restaurantUnavailable } from '@/server/api';
 import { handlePublic, parseBody } from '@/server/api-auth';
 
 export const dynamic = 'force-dynamic';
@@ -13,6 +13,8 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   return handlePublic(req, { route: '/api/v1/recommendations/table', write: false, rateLimit: 'public-api' }, async ({ c }) => {
     const body = await parseBody(req, tableRecommendationSchema);
+    const closed = await restaurantUnavailable(c, body.restaurantSlug);
+    if (closed) return closed;
     // the same normalisation as the guest pages, so styles may be a list or a comma-separated string
     const p = body.preferences ?? {};
     const prefs = parseGuestPrefs({

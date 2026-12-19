@@ -44,7 +44,7 @@ Decyzje, których repozytorium nie podejmuje za właściciela (dostawca hostingu
 | Element | Rola |
 |---|---|
 | `Dockerfile` cel `runtime` | aplikacja (`next start`, port 3000), użytkownik `node`, `NODE_ENV=production`, `HEALTHCHECK` na `/api/v1/health` (żywotność: kontener jest „unhealthy” tylko, gdy proces nie odpowiada; awaria bazy daje 503, więc nie wygląda to na „martwy proces”; sam Docker i tak nie restartuje kontenera za „unhealthy” (`restart:` reaguje na wyjście procesu), robi to dopiero orkiestrator albo dodatek typu autoheal) |
-| `Dockerfile` cel `migrator` | polecenia operatora na PostgreSQL: `db:migrate` (domyślne), `migration:pending`, `restaurant:create`, `user:create`, `user:invite`, `db:seed` (odmawia w produkcji bez `ALLOW_DEMO_DATA=true`) |
+| `Dockerfile` cel `migrator` | polecenia operatora na PostgreSQL: `db:migrate` (domyślne), `migration:pending`, `restaurant:create`, `user:create`, `user:invite`, `platform:grant-staff`, `platform:revoke-staff`, `restaurants:check-reserved`, `db:seed` (odmawia w produkcji bez `ALLOW_DEMO_DATA=true`) |
 | `docker-compose.yml` `db`, `migrate`, `app` | profil **produkcyjny** (domyślny): PostgreSQL z wolumenem `pgdata`, jednorazowe `migrate`, `app` czekający na `migrate` (kod 0) i zdrową bazę. Bez danych demo |
 | `docker-compose.yml` `app-demo` (profil `demo`) | opcjonalna publiczna instancja pokazowa na pamięci (sekcja 12); nie używa `.env` produkcji |
 
@@ -98,6 +98,8 @@ Obraz bazowy `node:22.22-bookworm-slim` jest przypięty digestem w `Dockerfile` 
 - Migracje są transakcyjne i `allOrNothing`: przy błędzie schemat zostaje bez zmian, stara wersja działa dalej.
 - Obraz `migrator` zapisuje `.snapshot-<baza>.json` obok migracji (CLI MikroORM), dlatego katalog `packages/` w tym obrazie należy do użytkownika `node`; to normalne i nie trafia do repozytorium.
 - **`migration:down` jest zabronione na produkcji** (sekcja 10, powód tam). Wolno je ćwiczyć wyłącznie na instancji próbnej.
+- **Zarezerwowane slugi (E14 F1, `Migration20261205110001_platform_staff_and_audit_log`).** Migracja przerywa się, zanim cokolwiek zmieni, gdy istnieje restauracja ze slugiem `platform` albo `org` (trasy panelu platformy). Przed wydaniem uruchom tylko do odczytu `docker compose run --rm migrate npm run restaurants:check-reserved` (kod 1 i lista lokali przy kolizji); taki lokal przemianuj świadomie, po uzgodnieniu z restauracją, bo slug jest na wydrukowanych kodach QR.
+- **Administrator platformy (E14 F1).** Flagę `is_staff` nadaje i zdejmuje wyłącznie `docker compose run --rm migrate npm run platform:grant-staff -- --email …` / `platform:revoke-staff` (konto musi istnieć, `user:create`; ostatniego staffu nie da się cofnąć; każda zmiana zapisuje wpis `audit_log` z autorem „Operator (command line)”).
 - Wydanie z migracją typu *contract* (usuwa lub zmienia kolumnę, BACKWARD_COMPATIBILITY §3) unieważnia powrót do poprzedniego obrazu; takie wydanie zapowiada to w notach i wymaga zrzutu przed migracją.
 
 ## 6. Reverse proxy (TLS, HSTS, logi)
@@ -282,6 +284,8 @@ docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -
 docker image inspect "wine-match:${WINE_MATCH_TAG}" > /dev/null    # obraz musi już istnieć na hoście
 docker compose up -d --no-deps app
 ```
+
+**Wycofanie poniżej E14 F1** (wydanie z `Migration20261205110001_platform_staff_and_audit_log`): starszy kod ignoruje `restaurant.status`, więc lokal wstrzymany (`paused`) albo zarchiwizowany znów byłby publiczny dla gości i otwarty dla personelu. Przed wycofaniem sprawdź `select slug, status from restaurant where status in ('paused', 'archived')`; jeśli są takie lokale, właściciel decyduje, czy wycofanie jest dopuszczalne (poprawka w przód jest wtedy domyślna).
 
 `--no-deps` pomija `migrate`: poprzedni obraz nie migruje i nie dotyka schematu. Obraz `migrator` ze starego tagu **nie** uruchamiaj (mógłby próbować stosować własną, starszą listę migracji; zbędne ryzyko).
 

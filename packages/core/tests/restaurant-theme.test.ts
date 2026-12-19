@@ -97,3 +97,22 @@ describe('RestaurantService.guestTheme', () => {
     expect((await repos.restaurantRepository.findBySlug(ds.restaurant.slug))?.settings?.showScores).toBe(false);
   });
 });
+
+describe('RestaurantService.guestAccess (spec 2026-11-04-platform-admin-and-multi-venue, R5, R17b)', () => {
+  it('an available restaurant with its theme; a paused or archived one with its name only and no theme, even when it has one', async () => {
+    const ds = buildDemoDataset({ ids: 'uuid' });
+    const store = MemoryStore.from(ds);
+    const repos = createMemoryRepositories(store);
+    const svc = new RestaurantService(repos);
+    await repos.restaurantWriteRepository.updateSettings(ds.restaurant.id, { showUnreviewed: true, showScores: true, theme: PADRINO });
+    expect(await svc.guestAccess(ds.restaurant.slug)).toEqual({ available: true, name: 'Halka', theme: PADRINO });
+    for (const status of ['paused', 'archived'] as const) {
+      store.restaurants[0].status = status;
+      expect(await svc.guestAccess(ds.restaurant.slug)).toEqual({ available: false, name: 'Halka', reason: 'status' });
+      expect(await svc.guestTheme(ds.restaurant.slug)).toEqual({ theme: null });
+    }
+    store.restaurants[0].status = 'onboarding';
+    expect(await svc.guestAccess(ds.restaurant.slug)).toMatchObject({ available: true, theme: PADRINO });
+    expect(await svc.guestAccess('no-such-place')).toBeNull();
+  });
+});

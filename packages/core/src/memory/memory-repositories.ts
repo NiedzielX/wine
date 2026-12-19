@@ -7,6 +7,8 @@ import { assertChangeAllowed, assertKeepsAnOwner } from '../auth/team-rules';
 import { AlreadyMemberError, ForbiddenError, InvalidTokenError, InvariantError, NotFoundError, ValidationError, VersionConflictError } from '../errors';
 import type { AcceptInvitation, AcceptedInvitation, CreateInvitation, InvitationPreview, InvitationRepository, RevokeInvitation } from '../ports/invitations';
 import type { AuthAuditRepository, AuthEventFilter, TeamChange, TeamRepository } from '../ports/team';
+import type { AuditEntry, AuditLogFilter, AuditLogRepository, PlatformWriteRepository, RestaurantStatusChange } from '../ports/platform';
+import { assertRestaurantStatusEntry, assertStaffEntry, auditLimit, auditMatches, auditOrder } from '../services/platform/audit-log';
 import { currentContent, readContentSnapshot, sameTranslations, type DishTranslations, type WineTranslations } from '../i18n/content';
 import { profileVersion } from '../services/catalog/profile-rules';
 import { assertDishUnique, assertWineUnique, nextListNumber, checkFieldsVersion, dishFieldsOf, dishFieldsVersion, dishVisibilityVersion, wineFieldsOf, wineFieldsVersion } from '../services/catalog/catalog-edit-rules';
@@ -35,7 +37,8 @@ const publishable = (p: Pairing) => isReviewed(p) || p.status === 'rejected';
 const copy = <T>(x: T): T => structuredClone(x);
 
 /** A membership as the store keeps it: the principal's view plus the team fields (spec E12 R2). */
-export interface StoredMembership extends Membership {
+/** A membership row. The restaurant's status is not stored here: `membershipsOf` reads it from the restaurant at every request. */
+export interface StoredMembership extends Omit<Membership, 'restaurantStatus'> {
   userId: string;
   membershipId: string;
   status: MembershipStatus;
@@ -105,6 +108,10 @@ export class MemoryStore {
   readonly recommendationCodes: StoredCode[] = [];
   /** imported sales lines (the demo data has none); replaced lines stay, marked with `replacedAt` */
   readonly salesLines: StoredSalesLine[] = [];
+  /** the platform trail, oldest first (spec 2026-11-04-platform-admin-and-multi-venue, R12): appended, never changed */
+  readonly auditLog: AuditEntry[] = [];
+  /** `restaurant.status_version` per restaurant id; absent = 1, like the column's default */
+  readonly statusVersions = new Map<string, number>();
 
   static from(...datasets: DemoDataset[]): MemoryStore {
     const s = new MemoryStore();
@@ -114,7 +121,7 @@ export class MemoryStore {
       s.dishes.set(id, copy(d.dishes));
       s.wines.set(id, copy(d.wines));
       for (const u of d.users) {
-        s.users.push({ id: u.id, email: u.email, name: u.name, passwordHash: u.passwordHash, failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+        s.users.push({ id: u.id, email: u.email, name: u.name, passwordHash: u.passwordHash, failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
         s.memberships.push({
           userId: u.id, membershipId: u.membershipId, restaurantId: id, restaurantSlug: d.restaurant.slug, restaurantName: d.restaurant.name, role: u.role,
           status: 'active', version: 1, createdAt: '2026-10-01T08:00:00.000Z', deactivatedAt: null, deactivatedBy: null
@@ -540,8 +547,13 @@ export class MemoryAuthRepository implements AuthRepository {
 
   async membershipsOf(userId: string): Promise<Membership[]> {
     // only active memberships grant access: a deactivated person loses it on the next request (spec E12 R2)
+    // the restaurant's status is read now, never copied into the row: a pause takes effect on the next request (spec E14 R6); a
+    // membership of a restaurant that is not in the store serves nothing (fails closed, like a missing join in PostgreSQL)
     return this.store.memberships.filter((m) => m.userId === userId && m.status === 'active')
-      .map((m) => ({ restaurantId: m.restaurantId, restaurantSlug: m.restaurantSlug, restaurantName: m.restaurantName, role: m.role }));
+      .map((m) => ({
+        restaurantId: m.restaurantId, restaurantSlug: m.restaurantSlug, restaurantName: m.restaurantName, role: m.role,
+        restaurantStatus: this.store.restaurants.find((r) => r.id === m.restaurantId)?.status ?? 'archived'
+      }));
   }
 
   async registerFailedLogin(userId: string, input: { maxAttempts: number; lockMs: number; now: string }) {
@@ -752,7 +764,7 @@ export class MemoryInvitationRepository implements InvitationRepository {
     if (this.memberOf(row.restaurantId, userId)) throw new AlreadyMemberError();
     if (this.store.authEvents.some((e) => e.id === input.eventId) || this.store.memberships.some((m) => m.membershipId === input.membershipId)) throw new InvariantError('duplicate_event', 'The membership or its event already exists.');
     if (input.newAccount) {
-      this.store.users.push({ id: userId, email: row.email, name: input.newAccount.name, passwordHash: input.newAccount.passwordHash, failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+      this.store.users.push({ id: userId, email: row.email, name: input.newAccount.name, passwordHash: input.newAccount.passwordHash, failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     }
     row.usedAt = input.now;
     this.store.memberships.push({
@@ -1167,6 +1179,54 @@ export class MemoryRecommendationCodeRepository implements RecommendationCodeRep
   }
 }
 
+export class MemoryAuditLogRepository implements AuditLogRepository {
+  constructor(private readonly store: MemoryStore) {}
+
+  async list(filter: AuditLogFilter = {}): Promise<AuditEntry[]> {
+    return this.store.auditLog.filter((e) => auditMatches(e, filter)).sort(auditOrder).slice(0, auditLimit(filter.limit)).map(copy);
+  }
+}
+
+export class MemoryPlatformWriteRepository implements PlatformWriteRepository {
+  constructor(private readonly store: MemoryStore) {}
+
+  /** The insert of the entry, as the table would refuse it: a repeated id breaks the primary key, and nothing of the change stays. */
+  private assertInsertable(entry: AuditEntry): void {
+    if (this.store.auditLog.some((e) => e.id === entry.id)) throw new InvariantError('duplicate_audit_entry', 'An audit entry with this id already exists.');
+  }
+
+  async setRestaurantStatus(restaurantId: string, change: RestaurantStatusChange, entry: AuditEntry) {
+    assertRestaurantStatusEntry(restaurantId, entry);
+    const r = this.store.restaurants.find((x) => x.id === restaurantId);
+    if (!r) throw new NotFoundError('Restaurant');
+    const version = this.store.statusVersions.get(restaurantId) ?? 1;
+    if (version !== change.expectedVersion) throw new VersionConflictError();
+    this.assertInsertable(entry);
+    // every check passed: the change and its entry are applied together, as one transaction would
+    r.status = change.status;
+    this.store.statusVersions.set(restaurantId, version + 1);
+    this.store.auditLog.push(copy(entry));
+    return { status: r.status, statusVersion: version + 1 };
+  }
+
+  async restaurantStatus(restaurantId: string) {
+    const r = this.store.restaurants.find((x) => x.id === restaurantId);
+    return r ? { status: r.status, statusVersion: this.store.statusVersions.get(restaurantId) ?? 1 } : null;
+  }
+
+  async setStaff(userId: string, staff: boolean, entry: AuditEntry) {
+    assertStaffEntry(userId, staff, entry);
+    const u = this.store.users.find((x) => x.id === userId);
+    if (!u) throw new NotFoundError('User');
+    if (u.isStaff === staff) return { changed: false };
+    if (!staff && this.store.users.filter((x) => x.isStaff).length <= 1) throw new InvariantError('last_staff', 'The platform must keep at least one staff account.');
+    this.assertInsertable(entry);
+    u.isStaff = staff;
+    this.store.auditLog.push(copy(entry));
+    return { changed: true };
+  }
+}
+
 export function createMemoryRepositories(store: MemoryStore): Repositories {
   return {
     restaurantRepository: new MemoryRestaurantRepository(store),
@@ -1190,6 +1250,8 @@ export function createMemoryRepositories(store: MemoryStore): Repositories {
     salesRepository: new MemorySalesRepository(store),
     teamRepository: new MemoryTeamRepository(store),
     authAuditRepository: new MemoryAuthAuditRepository(store),
-    invitationRepository: new MemoryInvitationRepository(store)
+    invitationRepository: new MemoryInvitationRepository(store),
+    auditLogRepository: new MemoryAuditLogRepository(store),
+    platformWriteRepository: new MemoryPlatformWriteRepository(store)
   };
 }

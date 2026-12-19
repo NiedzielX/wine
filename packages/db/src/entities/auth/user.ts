@@ -15,6 +15,8 @@ export const UserEntity = defineEntity({
     failedAttempts: p.integer().default(0),
     lockedUntil: p.datetime().nullable(),
     lastLoginAt: p.datetime().nullable(),
+    /** a platform administrator (spec 2026-11-04-platform-admin-and-multi-venue, Q1): set only by `platform:grant-staff` / `platform:revoke-staff` */
+    isStaff: p.boolean().default(false),
     createdAt: p.datetime().onCreate(() => new Date())
   }
 });

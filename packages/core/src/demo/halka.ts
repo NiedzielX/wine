@@ -14,6 +14,7 @@ export const RESTAURANT: Restaurant = {
   city: 'Warsaw',
   currency: 'PLN',
   wineDirector: 'Marta Wierzbicka',
+  status: 'active',
   publishedAt: '2026-10-09T17:40:00Z',
   // base content is English; the Polish version is a full translation (spec 2026-10-15-bilingual-content, R8)
   contentLocale: 'en',

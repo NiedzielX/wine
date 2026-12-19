@@ -184,7 +184,7 @@ describe('AuthService sessions', () => {
 describe('permissions', () => {
   const principal = (role: Role): Principal => ({
     user: { id: 'u', email: 'u@x', name: 'U' }, session: { id: 's', csrfToken: 'c', expiresAt: '2030-01-01T00:00:00.000Z' },
-    memberships: [{ restaurantId: 'r1', restaurantSlug: 'halka', restaurantName: 'Halka', role }]
+    memberships: [{ restaurantId: 'r1', restaurantSlug: 'halka', restaurantName: 'Halka', role, restaurantStatus: 'active' }], platform: { staff: false }
   });
 
   it('follows the roles matrix: only the sommelier decides pairings; owner, manager and sommelier run the rest', () => {
@@ -218,13 +218,19 @@ describe('permissions', () => {
 
 authContract('memory', async () => {
   const dataset = buildDemoDataset({ ids: 'uuid' });
-  return { repo: new MemoryAuthRepository(MemoryStore.from(dataset)), dataset };
+  const store = MemoryStore.from(dataset);
+  return {
+    repo: new MemoryAuthRepository(store), dataset,
+    setRestaurantStatus: async (id, status) => { store.restaurants.find((r) => r.id === id)!.status = status; }
+  };
 }, { describe, it, expect, beforeEach });
 
 describe('error names', () => {
   it('are fixed strings: production builds minify class names, and the app recognises errors by name', async () => {
     const { NotFoundError, ValidationError, VersionConflictError, InvariantError, ForbiddenError, InvalidCredentialsError, NoPanelAccessError, LastOwnerError, TeamHierarchyError, SelfChangeError } = await import('../src/errors');
     const { TableNeedsTwoDishesError } = await import('../src/services/guest/recommendation-service');
+    const { RestaurantSuspendedError } = await import('../src/errors');
+    expect(new RestaurantSuspendedError().name).toBe('RestaurantSuspendedError');
     const names = [new NotFoundError('x'), new ValidationError('c', 'm'), new VersionConflictError(), new InvariantError('c', 'm'), new ForbiddenError(), new InvalidCredentialsError(), new NoPanelAccessError(), new TableNeedsTwoDishesError(), new LastOwnerError(), new TeamHierarchyError(), new SelfChangeError()].map((e) => e.name);
     expect(names).toEqual(['NotFoundError', 'ValidationError', 'VersionConflictError', 'InvariantError', 'ForbiddenError', 'InvalidCredentialsError', 'NoPanelAccessError', 'TableNeedsTwoDishesError', 'LastOwnerError', 'TeamHierarchyError', 'SelfChangeError']);
   });

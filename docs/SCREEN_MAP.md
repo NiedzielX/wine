@@ -31,7 +31,7 @@ G0  Restaurant landing + menu ................. /r/{slug}
  │   └─ G11 Whole table (waiter) ............... /r/{slug}/staff/table?dishes=&wine=   (przełącznik „One dish / Whole table” na G9 i G11)
  └─ G12 How we pick your wine ................. /r/{slug}/how-it-works   (także ze stopki G3)
 
-Stany systemowe: unknown restaurant (dowolny błędny slug), ?demo=loading|empty|error
+Stany systemowe: unknown restaurant (dowolny błędny slug), G15 restaurant unavailable (lokal `paused`/`archived`: każdy adres /r/{slug}/…, E14 F1), ?demo=loading|empty|error
 ```
 
 ```mermaid
@@ -123,6 +123,7 @@ flowchart LR
 - Liczniki w nawigacji: *Review queue* (liczba propozycji `suggested`), *Publish* (liczba niepublikowanych zmian). *Opportunities* (A14, po *Review queue*) celowo **bez licznika** (spec `2026-10-16-sommelier-opportunities`, Q3); ich liczbę pokazuje jedna linia na A1 (Q19).
 - Ekrany szczegółów mają breadcrumb „← Menu” / „← Wine list”.
 - Każdy adres `/admin/*` bez sesji przekierowuje na A0 z parametrem `next`; po zalogowaniu wraca na żądany ekran.
+- Panel lokalu `paused` albo `archived` (E14 F1) pokazuje członkowi personelu na każdym adresie `/admin/{slug}/…` ekran „Konto wstrzymane” / „Account paused” (403, bez własnego identyfikatora, jak widok 403 z `forbidden.tsx`); `/admin` wybiera najpierw lokal, który działa.
 - Wylogowanie z karty użytkownika na dole sidebara.
 
 ## Uprawnienia do ekranów

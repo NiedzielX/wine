@@ -28,7 +28,7 @@ function build() {
   store.users.forEach((u) => { u.passwordHash = `plain:${DEMO_PASSWORD}`; });
   // Halka gets an owner of its own so every role is present there
   const halkaOwner = { userId: '5ec0d000-0000-4000-8000-0000000000c1', membershipId: '5ec0d000-0000-4000-8000-0000000000d1' };
-  store.users.push({ id: halkaOwner.userId, email: 'owner@halka.test', name: 'Halka Owner', passwordHash: `plain:${DEMO_PASSWORD}`, failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+  store.users.push({ id: halkaOwner.userId, email: 'owner@halka.test', name: 'Halka Owner', passwordHash: `plain:${DEMO_PASSWORD}`, failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
   store.memberships.push({ userId: halkaOwner.userId, membershipId: halkaOwner.membershipId, restaurantId: data.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'owner', status: 'active', version: 1, createdAt: '2026-10-01T07:00:00.000Z', deactivatedAt: null, deactivatedBy: null });
   const repos = createMemoryRepositories(store);
   let now = Date.parse('2026-11-05T10:00:00.000Z');
@@ -51,7 +51,7 @@ function build() {
 function addHalkaManager(t: ReturnType<typeof build>, key: string, name: string) {
   const userId = `5ec0d000-0000-4000-8000-0000000000${key}`;
   const membershipId = `5ec0d000-0000-4000-8000-0000000002${key}`;
-  t.store.users.push({ id: userId, email: `${key}@halka.test`, name, passwordHash: 'plain:x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+  t.store.users.push({ id: userId, email: `${key}@halka.test`, name, passwordHash: 'plain:x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
   t.store.memberships.push({ userId, membershipId, restaurantId: t.data.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'manager', status: 'active', version: 1, createdAt: '2026-10-01T07:40:00.000Z', deactivatedAt: null, deactivatedBy: null });
   return { userId, membershipId, actor: { id: userId, name } as Actor };
 }
@@ -59,7 +59,7 @@ function addHalkaManager(t: ReturnType<typeof build>, key: string, name: string)
 function addHalkaOwner(t: ReturnType<typeof build>, key: string, name: string) {
   const userId = `5ec0d000-0000-4000-8000-0000000000${key}`;
   const membershipId = `5ec0d000-0000-4000-8000-0000000001${key}`;
-  t.store.users.push({ id: userId, email: `${key}@halka.test`, name, passwordHash: 'plain:x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+  t.store.users.push({ id: userId, email: `${key}@halka.test`, name, passwordHash: 'plain:x', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
   t.store.memberships.push({ userId, membershipId, restaurantId: t.data.restaurant.id, restaurantSlug: 'halka', restaurantName: 'Halka', role: 'owner', status: 'active', version: 1, createdAt: '2026-10-01T07:30:00.000Z', deactivatedAt: null, deactivatedBy: null });
   return { userId, membershipId };
 }

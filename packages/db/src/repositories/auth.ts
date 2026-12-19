@@ -7,7 +7,8 @@ interface Deps { em: EntityManager }
 
 const toUser = (u: UserRow): AuthUser => ({
   id: u.id, email: u.email, name: u.name, passwordHash: u.passwordHash, failedAttempts: u.failedAttempts,
-  lockedUntil: u.lockedUntil ? u.lockedUntil.toISOString() : null, lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null
+  lockedUntil: u.lockedUntil ? u.lockedUntil.toISOString() : null, lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,
+  isStaff: u.isStaff === true
 });
 
 export class PgAuthRepository implements AuthRepository {
@@ -23,7 +24,8 @@ export class PgAuthRepository implements AuthRepository {
     if (!isUuid(userId)) return [];
     // only active memberships grant access: a deactivated person loses it on the next request (spec E12 R2)
     const rows = await this.em.find(MembershipEntity, { user: userId, status: 'active' }, { populate: ['restaurant'], orderBy: { createdAt: 'asc' } });
-    return rows.map((m) => ({ restaurantId: m.restaurant.id, restaurantSlug: m.restaurant.slug, restaurantName: m.restaurant.name, role: m.role }));
+    // the restaurant's status comes with the row at every request: a pause closes the dashboard on the next request (spec E14 R6)
+    return rows.map((m) => ({ restaurantId: m.restaurant.id, restaurantSlug: m.restaurant.slug, restaurantName: m.restaurant.name, role: m.role, restaurantStatus: m.restaurant.status }));
   }
 
   /** One UPDATE ... RETURNING: parallel failed attempts are all counted, none is lost. */

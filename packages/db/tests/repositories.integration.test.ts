@@ -19,6 +19,7 @@ import { Migration20261105160730_team_status_and_auth_event } from '../src/migra
 import { MembershipEntity, PairingEntity, UserEntity } from '../src/entities';
 import { PgAuthAuditRepository, PgTeamRepository } from '../src/repositories/team';
 import { PgInvitationRepository } from '../src/repositories/invitations';
+import { PgAuditLogRepository, PgPlatformWriteRepository } from '../src/repositories/platform';
 import { Migration20261106114659_auth_token } from '../src/migrations/Migration20261106114659_auth_token';
 import { Migration20261119092849_restaurant_picks } from '../src/migrations/Migration20261119092849_restaurant_picks';
 import { Migration20261117105101_profile_editing } from '../src/migrations/Migration20261117105101_profile_editing';
@@ -100,7 +101,9 @@ function pgRepos(orm: MikroORM): Repositories {
     proofLaunchRepository: new PgProofLaunchRepository({ em }),
     teamRepository: new PgTeamRepository({ em }),
     authAuditRepository: new PgAuthAuditRepository({ em }),
-    invitationRepository: new PgInvitationRepository({ em })
+    invitationRepository: new PgInvitationRepository({ em }),
+    auditLogRepository: new PgAuditLogRepository({ em }),
+    platformWriteRepository: new PgPlatformWriteRepository({ em })
   };
 }
 
@@ -178,7 +181,13 @@ run('PostgreSQL', () => {
     await expect(em2.flush()).rejects.toThrow(/pairing_dish_id_wine_id_unique/);
   });
 
-  authContract('postgres', async () => { await resetData(orm); return { repo: new PgAuthRepository({ em: orm.em.fork() }), dataset: ds }; }, { describe, it, expect, beforeEach });
+  authContract('postgres', async () => {
+    await resetData(orm);
+    return {
+      repo: new PgAuthRepository({ em: orm.em.fork() }), dataset: ds,
+      setRestaurantStatus: async (id, status) => { await orm.em.getConnection().execute('update restaurant set status = ? where id = ?', [status, id]); }
+    };
+  }, { describe, it, expect, beforeEach });
 
   it('stores the session token only as a hash, and passwords only as scrypt hashes', async () => {
     const em = orm.em.fork();

@@ -166,7 +166,7 @@ export function invitationContract(
       const got = await accept(a.invitation.tokenHash, { userId, name: 'Fresh Face' });
       t.expect(got).toMatchObject({ restaurantId: second.restaurantId, restaurantSlug: 'second-table', userId, email: 'fresh@invited.test', role: 'sommelier' });
       t.expect(await auth.findUserByEmail('fresh@invited.test')).toMatchObject({ id: userId, name: 'Fresh Face', passwordHash: 'scrypt$not-a-real-hash' });
-      t.expect(await auth.membershipsOf(userId)).toEqual([{ restaurantId: second.restaurantId, restaurantSlug: 'second-table', restaurantName: 'Second Table', role: 'sommelier' }]);
+      t.expect(await auth.membershipsOf(userId)).toEqual([{ restaurantId: second.restaurantId, restaurantSlug: 'second-table', restaurantName: 'Second Table', role: 'sommelier', restaurantStatus: 'active' }]);
       t.expect(await team.findByUser(second.restaurantId, userId)).toMatchObject({ role: 'sommelier', status: 'active', version: 1 });
       const events = await audit.list(second.restaurantId, { type: 'invite_accepted' });
       t.expect(events.length).toBe(1);

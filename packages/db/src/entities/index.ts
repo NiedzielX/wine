@@ -16,6 +16,7 @@ import { RestaurantPickEntity } from './catalog/restaurant-pick';
 import { PickEditEntity } from './catalog/pick-edit';
 import { ProofLaunchDayEntity } from './restaurants/proof-launch-day';
 import { RateLimitBucketEntity } from './ratelimit/rate-limit-bucket';
+import { AuditLogEntity } from './platform/audit-log';
 
 export * from './restaurants/restaurant';
 export * from './restaurants/proof-launch-day';
@@ -35,11 +36,12 @@ export * from './opportunities/opportunity-dismissal';
 export * from './recommendations/recommendation-code';
 export * from './sales/sales-record';
 export * from './ratelimit/rate-limit-bucket';
+export * from './platform/audit-log';
 
 /** Every entity and embeddable known to the ORM. Register new entities here. */
 export const ENTITIES = [
   RestaurantEntity, DishEntity, DishProfileEmbeddable, WineEntity, WineProfileEmbeddable,
   PairingEntity, PublishedVersionEntity, SommelierDecisionEntity, GuestInteractionEntity, ImportJobEntity,
   UserEntity, MembershipEntity, SessionEntity, OpportunityDismissalEntity, RecommendationCodeEntity, SalesRecordEntity, AuthEventEntity, AuthTokenEntity,
-  RateLimitBucketEntity, ProfileEditEntity, CatalogEditEntity, RestaurantPickEntity, PickEditEntity, ProofLaunchDayEntity
+  RateLimitBucketEntity, ProfileEditEntity, CatalogEditEntity, RestaurantPickEntity, PickEditEntity, ProofLaunchDayEntity, AuditLogEntity
 ];

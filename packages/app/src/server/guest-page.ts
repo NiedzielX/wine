@@ -19,17 +19,34 @@ export interface GuestLinkState {
   sid?: string;
 }
 
+/** What G15 shows (spec 2026-11-04-platform-admin-and-multi-venue, Q4): the restaurant's name, in the guest's language. Nothing else. */
+export interface UnavailableRestaurant {
+  name: string;
+  locale: Locale;
+}
+
 /**
  * Everything a guest page needs from its URL. `source` says where a new session begins: `qr` on the landing page (G0),
  * `staff` on the staff lookup (G9, never a guest session), `link` everywhere else (Q8).
+ *
+ * The ONE guest-side gate (spec 2026-11-04-platform-admin-and-multi-venue, R5): before anything else of the restaurant is
+ * read, `restaurantService.guestAccess(slug)` decides. A paused or archived restaurant gives `{ unavailable }` and nothing
+ * else (no services, no session): the page returns `<RestaurantUnavailable {...ctx.unavailable} />` (G15, HTTP 200) and reads
+ * no published view (R17a). TypeScript holds every page to it: the services exist only after `if (ctx.unavailable) return …`.
+ * An unknown slug passes through: the page answers 404 itself, as before.
  */
-export async function guestContext(searchParams: SearchParams, { source = 'link' }: { source?: GuestSessionSource } = {}) {
+export async function guestContext(searchParams: SearchParams, { slug, source = 'link' }: { slug: string; source?: GuestSessionSource }) {
   const q = await searchParams;
   const scope = await getRequestScope();
   const locale = await getLocale();
+  const access = await scope.cradle.restaurantService.guestAccess(slug);
+  if (access && !access.available) return { unavailable: { name: access.name, locale } satisfies UnavailableRestaurant } as const;
+  return { unavailable: null, ...openGuestContext(q, scope.cradle, locale, source) };
+}
+
+function openGuestContext(q: QueryInput, services: Awaited<ReturnType<typeof getRequestScope>>['cradle'], locale: Locale, source: GuestSessionSource) {
   const lang = typeof q.lang === 'string' && isLocale(q.lang) ? q.lang : undefined;
   const prefs = parseGuestPrefs(q);
-  const services = scope.cradle;
   const session = services.usageEventService.session(q, source);
   const state: GuestLinkState = { lang, sid: session.id };
   return {

@@ -29,7 +29,9 @@ export default async function LoginPage({ searchParams }: Props) {
   const sp = await searchParams;
   const next = safeNext(typeof sp.next === 'string' ? sp.next : null);
   const principal = await getPrincipal();
-  if (principal) redirect(next ?? '/admin');
+  // `/admin` sends a signed-in account without a dashboard (platform staff before E14 F2, a deactivated member) here with
+  // `no_panel_access`; sending it back to `/admin` would loop, so that visit shows the page with its message instead
+  if (principal && sp.error !== 'no_panel_access') redirect(next ?? '/admin');
   const { locale, t } = await getI18n();
   const l = t.admin.login;
   // the public demo is read-only (E22 Q5): no form, no password anywhere on the page, a way back to the guide

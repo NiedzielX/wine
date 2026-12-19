@@ -15,6 +15,7 @@ export { PgImportRepository } from './repositories/import';
 export { PgProofLaunchRepository } from './repositories/proof-launch';
 export { PgAuthAuditRepository, PgTeamRepository } from './repositories/team';
 export { PgInvitationRepository } from './repositories/invitations';
+export { PgAuditLogRepository, PgAuditRetentionRepository, PgPlatformWriteRepository, insertAuditEntry } from './repositories/platform';
 export { SeedRefusedError, assertInviteCommandAllowed } from './seeders/seed-guard';
 
 import type { EntityManager, MikroORM } from '@mikro-orm/postgresql';

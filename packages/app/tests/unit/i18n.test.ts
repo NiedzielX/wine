@@ -87,17 +87,17 @@ describe('guest links carry an explicit language only', () => {
 
   it('lang from the URL goes into every link, before the session (sid, last); a language from the browser does not', async () => {
     headers().set('x-wine-lang', 'pl');
-    const browser = await guestContext(Promise.resolve({ serving: 'glass', sid: SID }));
+    const browser = await guestContext(Promise.resolve({ serving: 'glass', sid: SID }), { slug: 'halka' });
     expect(browser.locale).toBe('pl');
     expect(browser.lang).toBeUndefined();
     expect(browser.href('/r/halka/menu', browser.prefs)).toBe(`/r/halka/menu?serving=glass&sid=${SID}`);
     headers().set('x-wine-lang', 'en');
-    const chosen = await guestContext(Promise.resolve({ serving: 'glass', lang: 'en', sid: SID }));
+    const chosen = await guestContext(Promise.resolve({ serving: 'glass', lang: 'en', sid: SID }), { slug: 'halka' });
     expect(chosen.lang).toBe('en');
     expect(chosen.href('/r/halka/menu', chosen.prefs, { dish: 'd1' })).toBe(`/r/halka/menu?dish=d1&serving=glass&lang=en&sid=${SID}`);
     expect(chosen.href('/r/halka')).toBe(`/r/halka?lang=en&sid=${SID}`);
     expect(hrefWith('/r/halka', DEFAULT_PREFS)).toBe('/r/halka');
-    const junk = await guestContext(Promise.resolve({ lang: 'de' }));
+    const junk = await guestContext(Promise.resolve({ lang: 'de' }), { slug: 'halka' });
     expect(junk.lang).toBeUndefined();
   });
 
@@ -105,9 +105,9 @@ describe('guest links carry an explicit language only', () => {
     expect(langHref('/r/halka/table/result', { dish: ['a', 'b'], lang: 'en', serving: 'bottle' }, 'pl')).toBe('/r/halka/table/result?dish=a&dish=b&serving=bottle&lang=pl');
     expect(langHref('/r/halka', {}, 'en')).toBe('/r/halka?lang=en');
     expect(langHref('/r/halka', { sid: 'old', serving: 'glass' }, 'en', SID)).toBe(`/r/halka?serving=glass&lang=en&sid=${SID}`);
-    const ctx = await guestContext(Promise.resolve({ styles: 'red,white', sid: SID }));
+    const ctx = await guestContext(Promise.resolve({ styles: 'red,white', sid: SID }), { slug: 'halka' });
     expect(ctx.langHrefs('/r/halka')).toEqual({ pl: `/r/halka?styles=red%2Cwhite&lang=pl&sid=${SID}`, en: `/r/halka?styles=red%2Cwhite&lang=en&sid=${SID}` });
-    const fresh = await guestContext(Promise.resolve({}));
+    const fresh = await guestContext(Promise.resolve({}), { slug: 'halka' });
     expect(fresh.session.isNew).toBe(true);
     expect(fresh.langHrefs('/r/halka').en).toBe(`/r/halka?lang=en&sid=${fresh.session.id}`);
   });

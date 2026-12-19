@@ -19,7 +19,7 @@ const confirmation = (p: { confirmedAt?: Date | null; confirmedBy?: string | nul
 export function toRestaurant(r: RestaurantRow): Restaurant {
   return {
     id: r.id, slug: r.slug, name: r.name, tagline: r.tagline, address: r.address, city: r.city,
-    currency: r.currency as Restaurant['currency'], wineDirector: r.wineDirector,
+    currency: r.currency as Restaurant['currency'], wineDirector: r.wineDirector, status: r.status,
     publishedAt: iso(r.publishedAt), settings: { ...DEFAULT_RESTAURANT_SETTINGS, ...r.settings },
     contentLocale: isLocale(r.contentLocale) ? r.contentLocale : 'en', translations: cleanTranslations(r.translations, RESTAURANT_TEXT_FIELDS)
   };

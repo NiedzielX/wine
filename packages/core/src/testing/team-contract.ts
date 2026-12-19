@@ -277,7 +277,7 @@ export function addSecondRestaurant(store: { users: AuthUserLike[]; memberships:
   if (!store.restaurants.some((r) => r.id === SECOND_RESTAURANT.id)) store.restaurants.push({ ...store.restaurants[0], id: SECOND_RESTAURANT.id, slug: SECOND_RESTAURANT.slug, name: SECOND_RESTAURANT.name });
   const [owner1, owner2, manager, sommelier] = SECOND_RESTAURANT.members;
   for (const m of SECOND_RESTAURANT.members) {
-    store.users.push({ id: m.userId, email: m.email, name: m.name, passwordHash: 'plain:unused', failedAttempts: 0, lockedUntil: null, lastLoginAt: null });
+    store.users.push({ id: m.userId, email: m.email, name: m.name, passwordHash: 'plain:unused', failedAttempts: 0, lockedUntil: null, lastLoginAt: null, isStaff: false });
     store.memberships.push({
       userId: m.userId, membershipId: m.membershipId, restaurantId: SECOND_RESTAURANT.id, restaurantSlug: SECOND_RESTAURANT.slug, restaurantName: SECOND_RESTAURANT.name,
       role: m.role, status: 'active', version: 1, createdAt: '2026-10-02T08:00:00.000Z', deactivatedAt: null, deactivatedBy: null
