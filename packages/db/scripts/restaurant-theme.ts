@@ -5,7 +5,7 @@
  * Operator commands may write through MikroORM directly (AGENTS.md §1.3); the value is still checked by the schema from core.
  */
 import { parseArgs } from 'node:util';
-import type { MikroORM } from '@mikro-orm/postgresql';
+import type { EntityManager, MikroORM } from '@mikro-orm/postgresql';
 import { DEFAULT_RESTAURANT_SETTINGS, restaurantThemeSchema, type RestaurantTheme } from '@wine-match/core';
 import { RestaurantEntity } from '../src/entities';
 
@@ -53,6 +53,25 @@ export function parseInput(argv: string[]): { input: ThemeInput | null; errors: 
   return { input: errors.length || !parsed.success ? null : { slug, clear: false, theme: parsed.data }, errors };
 }
 
+const canonical = (v: unknown): string => JSON.stringify(v, (_k, x) =>
+  x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x);
+
+/**
+ * Writes the theme (or clears it with `null`) when it differs from the stored one. Returns `missing` for an unknown slug,
+ * `unchanged` when the stored settings already match (nothing is written), `changed` otherwise.
+ */
+export async function applyTheme(em: EntityManager, slug: string, theme: RestaurantTheme | null): Promise<'missing' | 'unchanged' | 'changed'> {
+  const r = await em.findOne(RestaurantEntity, { slug });
+  if (!r) return 'missing';
+  const { theme: _old, ...rest } = { ...DEFAULT_RESTAURANT_SETTINGS, ...r.settings };
+  const next = theme ? { ...rest, theme } : rest;
+  // jsonb does not keep key order, so compare with sorted keys
+  if (canonical(r.settings ?? {}) === canonical(next)) return 'unchanged';
+  r.settings = next;
+  await em.flush();
+  return 'changed';
+}
+
 export async function run(argv: string[], deps: ThemeDeps): Promise<number> {
   const { input, errors } = parseInput(argv);
   if (!input) {
@@ -62,15 +81,10 @@ export async function run(argv: string[], deps: ThemeDeps): Promise<number> {
   let orm: MikroORM | undefined;
   try {
     orm = await deps.openOrm();
-    const em = orm.em.fork();
-    const r = await em.findOne(RestaurantEntity, { slug: input.slug });
-    if (!r) {
+    if (await applyTheme(orm.em.fork(), input.slug, input.clear ? null : input.theme) === 'missing') {
       console.error(`Error: no restaurant with slug "${input.slug}". Nothing was saved.`);
       return 1;
     }
-    const { theme: _old, ...rest } = { ...DEFAULT_RESTAURANT_SETTINGS, ...r.settings };
-    r.settings = input.clear ? rest : { ...rest, theme: input.theme };
-    await em.flush();
     if (input.clear) console.log(`Cleared the theme of "${input.slug}": the guest page has the Wine Match look and no demo mark.`);
     else console.log(`Theme of "${input.slug}": accent ${input.theme.accent}, header ${input.theme.header}, headings ${input.theme.headingFont}${input.theme.demoSince ? `, demo since ${input.theme.demoSince} (noindex, "DEMO · BeyondWine")` : ', not a demo'}.`);
     return 0;
