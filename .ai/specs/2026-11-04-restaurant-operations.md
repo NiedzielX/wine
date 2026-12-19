@@ -216,3 +216,8 @@ Kolejność pracy: F1 przed F2 (priorytet używa `isOrderable`), F3 niezależna,
 
 ## Realizacja
 (Uzupełnia agent po implementacji: commity, log przebiegu, odstępstwa od projektu.)
+
+### F4 — zestaw QR do druku (A29), 2026-12-19
+- Log `.ai/runs/2026-12-19-e19-f4-qr-kit.md` (pliki, dowody), gałąź `feat/e19-f4-qr-kit`; status specyfikacji bez zmian (F1, F3, F5 otwarte).
+- AC17, AC18: `app/tests/unit/qr-kit-pages.test.ts` (SSR bez `PUBLIC_BASE_URL`), `qr-kit-pages-public.test.ts`, e2e `qr-kit.e2e.test.ts` (`admin-040`). R18: `qr-kit.test.ts`, e2e `admin-041`. AC21: `smoke` + e2e `admin-042` (390/1440 px). AC22: słowniki PL/EN, `admin-i18n`.
+- Odstępstwa: „adres lokalny” (R17) = reguła produkcyjna `printedAddressProblem` (`core/config/env.ts`: localhost, IP, host lokalny, `http://`); błędne `tables` też wyłącza druk; logo i akcent na stojaku czekają na F3; R24 bez zmian w `DATA_MODEL`, `USER_ROLES`, `API_SPECIFICATION`, BC (F4 ich nie dotyczy).

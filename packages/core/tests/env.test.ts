@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, parseEnv } from '../src/config/env';
+import { ConfigError, parseEnv, printedAddressProblem } from '../src/config/env';
 import { DEFAULT_RATE_LIMIT_RULES } from '../src/ratelimit/rules';
 
 const fails = (raw: Record<string, string | undefined>): string[] => {
@@ -255,5 +255,20 @@ describe('SHOWCASE_MODE (spec 2026-11-04-sales-demo-and-roi-calculator, R1, AC1)
     expect(issues).toHaveLength(2);
     expect(issues.join('\n')).toMatch(/DATABASE_URL/);
     expect(issues.join('\n')).toMatch(/SHOWCASE_MODE/);
+  });
+});
+
+describe('printed QR codes (spec 2026-11-04-restaurant-operations, R17)', () => {
+  it('refuses the stored address of a local run: the default, localhost, an IP, a local host and plain http', () => {
+    for (const base of ['http://localhost:3000', 'https://localhost', 'https://127.0.0.1:3000', 'https://[::1]', 'https://wine.local', 'https://intranet', 'http://wine.example.com']) {
+      expect(printedAddressProblem(base), base).not.toBeNull();
+    }
+    expect(printedAddressProblem(parseEnv({}).publicBaseUrl)).not.toBeNull();
+  });
+
+  it('accepts a public https address, with a path, and the one parseEnv stores', () => {
+    expect(printedAddressProblem('https://wine.example.com')).toBeNull();
+    expect(printedAddressProblem('https://example.com/wine')).toBeNull();
+    expect(printedAddressProblem(parseEnv({ PUBLIC_BASE_URL: 'https://Wine.Example.com/' }).publicBaseUrl)).toBeNull();
   });
 });

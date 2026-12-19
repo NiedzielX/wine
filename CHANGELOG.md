@@ -4,6 +4,9 @@ Format wg [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), po polsku ja
 
 ## [Unreleased]
 
+### Dodane
+- Zestaw QR do druku na ekranie kodu QR (A29, E19 F4): stojak A4 do złożenia, arkusz 24 naklejek 45 × 45 mm i wizytówka A6 (`?template=`), opcjonalne numery stolików 1–40 (`?tables=`) jako tekst obok tego samego kodu; druk wyłączony, gdy `PUBLIC_BASE_URL` nie jest publicznym adresem https; tylko druk z przeglądarki (#238).
+
 ## [1.0.0] - 2026-11-28
 
 ### Bezpieczeństwo

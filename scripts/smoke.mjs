@@ -452,6 +452,10 @@ await check('A13 Wine Attach Rate: a period ending before it starts is refused i
 await check('A10 setup', `${A}/setup`, { has: ['Checklist', 'Restaurant details', 'Import your menu', 'Print the QR code', 'Pairing suggestions', 'Generate suggestions'] });
 await check('A10 setup: the wine director only views the details', `${A}/setup`, { has: ['Only the owner or general manager changes these details'], hasNot: ['Save details'] });
 await check('A12 QR page', `${A}/qr`, { has: ['QR code', 'Print table tent', 'PNG 1024 px', 'SVG', 'QR code that opens', `/r/${slug}`] });
+// A29 QR kit (spec 2026-11-04-restaurant-operations, F4): the sticker sheet and the cards with table numbers; 41 tables are refused
+await check('A29 QR kit: sticker sheet', `${A}/qr?template=sticker`, { has: ['<title>', 'Print sticker sheet', 'A4 sheet of 24 stickers', 'data-template="sticker"', `/r/${slug}`] });
+await check('A29 QR kit: cards with table numbers', `${A}/qr?template=card&tables=3`, { has: ['Print cards', 'Table 1', 'Table 3', 'data-template="card"'], hasNot: ['Table 4<'] });
+await check('A29 QR kit: 41 tables are refused', `${A}/qr?template=card&tables=41`, { has: ['Check the number of tables', 'value="41"'], hasNot: ['data-table-label'] });
 await check('sample menu CSV is public', '/api/v1/import-samples/menu', { cookie: '', has: ['category,name,description,price'] });
 await check('sample wines CSV is public', '/api/v1/import-samples/wines', { cookie: '', has: ['producer,wine,vintage'] });
 await check('sample sales CSV is public', '/api/v1/import-samples/sales', { cookie: '', has: ['business date,check number,guests,category,item,quantity,net amount'] });

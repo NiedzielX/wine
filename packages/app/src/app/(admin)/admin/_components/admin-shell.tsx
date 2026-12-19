@@ -23,7 +23,7 @@ export function AdminShell({ restaurant, reviewCount, publishCount, user, locale
 }) {
   const { nav } = t.admin;
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)] print:block">
       <aside className="flex flex-col gap-4 border-b bg-sidebar p-4 print:hidden lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:py-6">
         <div className="flex items-center justify-between gap-3 px-1 lg:block">
           <span className="font-serif text-xl">Wine Match</span>

@@ -1,0 +1,167 @@
+/*
+ * The printable QR kit (A29, spec 2026-11-04-restaurant-operations, F4, R16–R17). One markup for the screen and the paper: a sheet
+ * is a size container, and everything inside it is measured in `cqw` (1/100 of the sheet width). On screen the sheet is as wide as
+ * its column (a scaled preview, no sideways scroll at 390 px); on paper it is exactly the page (A4 landscape, A4 or A6), so the
+ * same `cqw` become millimetres. Named pages give each template its own paper size, only on its own sheets: nothing leaks to the
+ * other dashboard pages this stylesheet stays loaded on. The code itself is black on white (an image served by the API).
+ */
+@page qr-tent {
+  size: A4 landscape;
+  margin: 0;
+}
+@page qr-sticker {
+  size: A4;
+  margin: 0;
+}
+@page qr-card {
+  /* A6 is not a page-size keyword of CSS (A5, A4, A3, B5, B4, letter…): Chromium falls back to Letter, so millimetres */
+  size: 105mm 148mm;
+  margin: 0;
+}
+
+.qr-sheet {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgb(0 0 0 / 8%);
+}
+.qr-sheet[data-template='tent'] {
+  aspect-ratio: 297 / 210;
+  page: qr-tent;
+}
+.qr-sheet[data-template='sticker'] {
+  aspect-ratio: 210 / 297;
+  page: qr-sticker;
+}
+.qr-sheet[data-template='card'] {
+  aspect-ratio: 105 / 148;
+  page: qr-card;
+}
+.qr-sheet small {
+  color: #444;
+}
+.qr-code {
+  display: block;
+  background: #fff;
+  aspect-ratio: 1;
+}
+
+/* table tent: two faces of 297 × 105 mm, the upper one upside down, a dashed fold line between them */
+.qr-tent-face {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  height: 50%;
+  padding: 3cqw 5cqw;
+}
+.qr-tent-face--upper {
+  transform: rotate(180deg);
+}
+.qr-tent-face .qr-code {
+  width: 25cqw;
+  flex: none;
+}
+.qr-fold {
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 0.25cqw dashed #9a9a9a;
+}
+.qr-fold span {
+  position: absolute;
+  right: 1.5cqw;
+  top: 0.3cqw;
+  font-size: 1cqw;
+  color: #6a6a6a;
+}
+
+/* sticker sheet: A4, 4 × 6 stickers of 45 × 45 mm, 15 mm margins left and right, 13.5 mm top and bottom */
+.qr-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, calc(100cqw * 45 / 210));
+  grid-auto-rows: calc(100cqw * 45 / 210);
+  justify-content: center;
+  padding-top: calc(100cqw * 13.5 / 210);
+}
+.qr-sticker {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.6cqw;
+  overflow: hidden;
+  outline: 0.1cqw dotted #c8c8c8;
+  outline-offset: -0.05cqw;
+}
+.qr-sticker .qr-code {
+  width: 16cqw;
+}
+.qr-sticker span {
+  max-width: 19cqw;
+  overflow: hidden;
+  font-size: 1.7cqw;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A6 card, portrait */
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  height: 100%;
+  padding: 7cqw;
+  text-align: center;
+}
+.qr-card .qr-code {
+  width: 58cqw;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  /* only the gap: the display stays with the page (`print:hidden` when printing is blocked) */
+  .qr-sheets {
+    gap: 0;
+  }
+  .qr-sheet {
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .qr-sheet:last-child {
+    break-after: auto;
+  }
+  .qr-sheet[data-template='tent'] {
+    width: 297mm;
+    height: 209.5mm;
+    aspect-ratio: auto;
+  }
+  .qr-sheet[data-template='sticker'] {
+    width: 210mm;
+    height: 296.5mm;
+    aspect-ratio: auto;
+  }
+  .qr-sheet[data-template='card'] {
+    width: 105mm;
+    height: 147.5mm;
+    aspect-ratio: auto;
+  }
+  /* the guide lines of the sticker sheet are for the screen: the label paper is already cut */
+  .qr-sticker {
+    outline: none;
+  }
+}
+
+/* the sheets start at the corner of the paper: no padding of the dashboard page around them */
+@media print {
+  main:has(.qr-sheets) {
+    padding: 0;
+  }
+}

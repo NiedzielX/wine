@@ -124,6 +124,15 @@ function publicBaseUrlProblem(parsed: ParsedBase | string | undefined): string |
   return null;
 }
 
+/**
+ * Why a QR code with this STORED public address (`AppEnv.publicBaseUrl`) must not be printed, or null (spec
+ * 2026-11-04-restaurant-operations, R17): the same rule as production (`localhost`, an IP address, a single-label or local host,
+ * plain http). A local run with `ALLOW_LOCAL_BASE_URL=true` starts, but the QR kit (A29) refuses to print its codes.
+ */
+export function printedAddressProblem(publicBaseUrl: string): string | null {
+  return publicBaseUrlProblem(parseBase(publicBaseUrl));
+}
+
 export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) throw new ConfigError(parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
