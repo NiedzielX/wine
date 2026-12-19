@@ -119,7 +119,7 @@ Warstwa sommeliera pozostaje ponad modelem na każdym etapie. Silnik pozostaje d
 |---|---|---|
 | Q1 | Czy zdjąć N04 (integracje POS i e-menu)? | Nie w tej iteracji; dodać jako osobny epik po fali 3. |
 | Q2 | Dostawca płatności | Stripe (ma testowy tryb, gotowe plany i faktury); decyzja przy specyfikacji E15. |
-| Q3 | Hosting | Jedna VM w UE zgodnie ze specyfikacją E11; zmiana tylko przez nowy spec. |
+| Q3 | Hosting | ~~Jedna VM w UE zgodnie ze specyfikacją E11; zmiana tylko przez nowy spec.~~ Zmienione 2026-12-19: Vercel (decyzja właściciela, D26 zastępuje D10; szczegóły w `.ai/specs/2026-11-15-vercel-hosting.md`); VM i Compose tylko jako ścieżka awaryjna. |
 | Q4 | Ceny planów | Hipotetyczne 390–790 zł miesięcznie z briefu (A02) jako punkt wyjścia; ostateczne ustala właściciel. |
 | Q5 | Języki poza PL/EN | Nie w tym planie; dodać epik po decyzji. |
 | Q6 | Czy dopuszczamy priorytet „wina do sprzedania” ustawiany przez restaurację? | Tak, z twardym progiem zgodności i bez wpływu importerów (N01); mechanikę F2 zastąpiło `2026-11-18-restaurant-picks`. |

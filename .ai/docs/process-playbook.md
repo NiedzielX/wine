@@ -122,7 +122,7 @@ Uzasadnienie: `docs/PROCESS.md` §2.1. Dwa rodzaje wpisów: **przyjęte** (już 
 
 ### 8.3 Kierunek migracji hostingu i bazy (stan 2026-11-15)
 
-Właściciel chce zacząć od całości na Vercelu, także produkcji. **To kierunek, nie decyzja zatwierdzona:** specyfikacja jest w statusie `draft` w PR #149 (czeka na pytania Q1–Q12) i **zmieniłaby D10** (jedna VM w UE, Docker Compose, PostgreSQL 16). Nie implementujesz jej, dopóki właściciel nie ustawi `approved`. Wszystkie fakty o Vercelu i dostawcy bazy to „do potwierdzenia w F0” (spike na koncie próbnym); nie traktuj ich jako zweryfikowanych.
+**2026-12-19: wybór platformy jest decyzją** (właściciel: „vercel”; D26 zastępuje D10, VM i Compose tylko awaryjnie). Szczegóły (fazy A–D, pytania Q1–Q16) nadal czekają na `approved` specyfikacji; poniższy akapit opisuje stan z 2026-11-15. Właściciel chce zacząć od całości na Vercelu, także produkcji. **To kierunek, nie decyzja zatwierdzona:** specyfikacja jest w statusie `draft` w PR #149 (czeka na pytania Q1–Q12) i **zmieniłaby D10** (jedna VM w UE, Docker Compose, PostgreSQL 16). Nie implementujesz jej, dopóki właściciel nie ustawi `approved`. Wszystkie fakty o Vercelu i dostawcy bazy to „do potwierdzenia w F0” (spike na koncie próbnym); nie traktuj ich jako zweryfikowanych.
 
 Reguły, które mają zostać niezależnie od dostawcy. Oznaczone „przyjęte” już obowiązują (dowód w 8.1); pozostałe to **propozycja z draftu, czeka na decyzję** do czasu `approved`:
 1. Aplikacja nie migruje bazy sama (przyjęte).
