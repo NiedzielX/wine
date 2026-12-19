@@ -201,6 +201,17 @@ await check('G4 filters sheet', `${R}/dish/${duck}/wines?sheet=filters`, { has: 
 await check('G7 wine details', `${R}/wine/${wine}?dish=${duck}`, { has: ['Choose this wine', 'Region', 'Marta Wierzbicka, Wine Director', 'data-explain="wine"', 'What does this score mean?', 'role="img" aria-label="Match '] });
 await check('G7 from the table result: no match glass', `${R}/wine/${wine}?table=${tartare},${duck}`, { has: ['data-explain="wine"', 'There is no rating here'], hasNot: ['aria-label="Match '] });
 await check('G7 unknown wine', `${R}/wine/00000000-0000-4000-8000-000000000000`, { status: 404 });
+// G16, the wine list and the dishes for one wine (spec 2026-11-04-guest-experience-completion, F3, AC17)
+await check('G0 has the wine list card', R, { has: ['Starting with the wine?', `href="${R}/wines?`, 'See the wine list'] });
+await check('G16 wine list', `${R}/wines`, { has: ['<h1', 'Wine list', 'No. 112', 'Glass 150 ml', 'Bottle 750 ml', 'What does it go with?', `${R}/wine/${wine}/dishes?`, `${R}/wine/${wine}?`, `${R}/wines?styles=red&amp;sid=`], hasNot: ['AI recommendation', 'Powered by AI', ' open=""'] });
+await check('G16 wine list filtered by colour: the filters stay open', `${R}/wines?styles=red`, { has: ['Filters · 1', 'open=""', 'Red'] });
+await check('G16 wine list: a budget nothing fits is an empty list, not the closest wines', `${R}/wines?maxPrice=1`, { has: ['No wine fits your filters', 'Clear filters'], hasNot: ['What does it go with?'] });
+await check('G16 wine list in Polish', `${R}/wines?lang=pl`, { has: ['Karta win', 'Nr 112', 'Z czym smakuje?'] });
+await check('G16 unknown restaurant', '/r/no-such-place/wines', { status: 404 });
+await check('G7 links to the dishes for the wine', `${R}/wine/${wine}?dish=${duck}`, { has: ['What does this wine go with?', `${R}/wine/${wine}/dishes?`] });
+await check('G16 dishes for a wine', `${R}/wine/${wine}/dishes`, { has: ['Goes with', 'Duck breast', 'Sommelier’s pairing', 'data-seal="sommelier"', 'data-explain="wineDishes"', 'How do we choose these dishes?', 'aria-label="Match ', `${R}/wine/${wine}?dish=${duck}&amp;sid=`], hasNot: ['AI recommendation', 'Powered by AI', 'data-pick'] });
+await check('G16 dishes for a wine in Polish', `${R}/wine/${wine}/dishes?lang=pl`, { has: ['Pasuje do', 'Para sommeliera', 'Jak dobieramy te dania?'] });
+await check('G16 dishes for an unknown wine', `${R}/wine/00000000-0000-4000-8000-000000000000/dishes`, { status: 404 });
 await check('G8 confirmation (glass)', `${R}/selected/${wine}?serving=glass&dish=${duck}`, { has: ['Show this to your waiter', 'List no. 112', '1 glass, 150 ml, 64 zł', 'With the duck breast', 'data-explain="selected"', 'What happens next?', 'Choosing a wine is not an order'], hasNot: ['aria-label="Match ', 'The code links this wine'] });
 await check('G8 confirmation falls back to bottle', `${R}/selected/${dishes.length && recs.items.find((i) => i.wine.glassPrice === null)?.wine.id}?serving=glass`, { has: ['1 bottle, 750 ml'] });
 await check('G5 table selection', `${R}/table`, { has: ['Tick everything your table is ordering', 'Find a bottle for the table', 'Colour and budget', 'data-explain="table"', 'How do we pick one bottle for the table?'] });

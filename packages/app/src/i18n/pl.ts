@@ -53,7 +53,9 @@ export const pl = {
       tableResult: 'Najlepsze wino dla stolika',
       staff: 'Podgląd par',
       staffTable: 'Cały stolik — obsługa',
-      howItWorks: 'Jak dobieramy wino'
+      howItWorks: 'Jak dobieramy wino',
+      wineList: 'Karta win',
+      wineDishes: 'Dania do tego wina'
     },
     categories: { Starters: 'Przystawki', Mains: 'Dania główne', Desserts: 'Desery' },
     hero: {
@@ -71,7 +73,10 @@ export const pl = {
       tableCardAction: 'Dobierz butelkę do stołu',
       pickDish: 'Wybierz danie',
       pickDishLead: 'Pokażemy wina z naszej karty, które do niego pasują.',
-      menuUpdating: 'Dzisiejsze menu jest właśnie aktualizowane. W międzyczasie kelner chętnie poleci wino.'
+      menuUpdating: 'Dzisiejsze menu jest właśnie aktualizowane. W międzyczasie kelner chętnie poleci wino.',
+      wineListTitle: 'Zaczynasz od wina?',
+      wineListText: 'Przejrzyj naszą kartę win i zobacz, do jakich dań pasuje każde wino.',
+      wineListAction: 'Zobacz kartę win'
     },
     menu: {
       updatingTitle: 'Dzisiejsze menu jest właśnie aktualizowane',
@@ -222,6 +227,19 @@ export const pl = {
           `${quantityPointPl(f)} ${quantityGlassesPl(f)}`
         ]
       },
+      wineDishes: {
+        summary: 'Jak dobieramy te dania?',
+        points: (f: EngineFacts, c: ExplainContext) => [
+          `Para sommeliera: to wino do dania poleca ${directorPl(c.director)}; te pary są pierwsze.`,
+          c.showUnreviewed
+            ? `Pozostałe dania dobieramy według zasad łączenia wina z jedzeniem; ${c.showScores ? `pokazujemy je od ${f.minModelScore}%.` : 'pokazujemy tylko dobre dopasowania.'}`
+            : 'Pokazujemy tylko dania, do których sommelier wybrał to wino.',
+          c.showScores
+            ? 'Procent mówi, jak dobrze to wino pasuje do dania. Wybór sommeliera zmienia kolejność, nie liczbę.'
+            : 'Im pełniejszy kieliszek, tym lepsze dopasowanie. Wybór sommeliera zmienia kolejność, nie ocenę.',
+          'Danie, które sommelier odrzucił do tego wina, nie pojawia się nigdy.'
+        ]
+      },
       wine: {
         summary: 'Co znaczy ta ocena?',
         points: (c: WineExplainContext) => [
@@ -258,7 +276,34 @@ export const pl = {
       bottle: (ml: number) => `Butelka, ${ml} ml`,
       bottleOnly: 'Tylko butelka',
       notByGlass: 'Nie podajemy na kieliszki',
-      choose: 'Wybierz to wino'
+      choose: 'Wybierz to wino',
+      goesWith: 'Z czym to wino smakuje?'
+    },
+    wineList: {
+      title: 'Karta win',
+      lead: 'Wszystkie wina, które dziś podajemy, z cenami kieliszka i butelki.',
+      filters: 'Filtry',
+      filtersActive: (n: number) => `Filtry · ${n}`,
+      sections: 'Style win',
+      listNo: (n: number) => `Nr ${n}`,
+      glass: (ml: number, price: string) => `Kieliszek ${ml} ml · ${price}`,
+      bottle: (ml: number, price: string) => `Butelka ${ml} ml · ${price}`,
+      notByGlass: 'Nie podajemy na kieliszki',
+      goesWith: 'Z czym smakuje?',
+      count: (n: number) => `${n} ${plural(n, 'wino', 'wina', 'win')}`,
+      noneTitle: 'Żadne wino nie pasuje do filtrów',
+      noneText: 'Spróbuj mniej filtrów albo innego budżetu.',
+      emptyTitle: 'Dzisiejsza karta win jest właśnie aktualizowana',
+      emptyText: 'W międzyczasie kelner chętnie poleci wino.',
+      clearFilters: 'Wyczyść filtry'
+    },
+    wineDishes: {
+      heading: 'Pasuje do',
+      lead: 'Dania z dzisiejszego menu, do których pasuje to wino.',
+      noneTitle: 'Nie mamy jeszcze dania do polecenia',
+      noneText: 'Kelner chętnie dobierze danie do tego wina.',
+      backToList: 'Wróć do karty win',
+      aboutWine: 'O tym winie'
     },
     selected: {
       unavailableText: 'Być może dziś się skończyło. Wybierz, proszę, inne.',

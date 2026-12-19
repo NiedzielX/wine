@@ -203,7 +203,11 @@ export const GUEST_EVENT_NAMES = [
   /** a view of "How we pick your wine" (G12, spec 2026-10-16-how-it-works-explanations, Q9) */
   'explainer_viewed',
   /** the waiter's whole-table lookup (G11, spec 2026-10-16-whole-table-waiter-path, R13) */
-  'staff_table_lookup'
+  'staff_table_lookup',
+  /** the guest's wine list (G16, spec 2026-11-04-guest-experience-completion, R18) */
+  'wine_list_viewed',
+  /** the dishes for one wine (G16, "dishes for this wine", R18) */
+  'wine_dishes_viewed'
 ] as const;
 export type GuestEventName = (typeof GUEST_EVENT_NAMES)[number];
 

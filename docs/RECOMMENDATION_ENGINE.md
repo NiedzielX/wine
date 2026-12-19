@@ -7,6 +7,7 @@ Silnik działa **bez zewnętrznego API LLM**: czyste funkcje TypeScript, determi
 | `packages/core/src/engine/scoring.ts` | `pairingScore(dish, wine)` — reguły i wyjaśnienie |
 | `packages/core/src/engine/recommend.ts` | `recommendForDish(...)` — filtry, warstwa sommeliera, cena, Best value |
 | `packages/core/src/engine/table.ts` | `recommendForTable(...)` — butelka dla stolika |
+| `packages/core/src/engine/reverse.ts` | `recommendDishesForWine(...)` — odwrócone parowanie: dania do jednego wina (G16, „Odwrócone parowanie” niżej) |
 | `packages/core/src/engine/suggest.ts` | `generateSuggestions(...)` — propozycje silnika do kolejki review |
 | `packages/core/src/engine/drafts.ts` | szkic profili przy imporcie (reguły słów kluczowych), parser CSV |
 | `packages/core/tests/engine.test.ts` | 23 testy jednostkowe silnika (`npm test`) |
@@ -269,8 +270,8 @@ Preferencje miękkie nie zmieniają wyświetlanego wyniku.
 - brak losowości, czasu i sieci w funkcjach silnika;
 - jawne rozstrzyganie remisów (`wine.id`);
 - wersja silnika (`ENGINE_VERSION`) zapisywana przy każdym wyniku i evencie;
-- testy w `packages/core/tests/engine.test.ts` obejmują m.in.: determinizm, zakres 0–99 dla całej macierzy, czerwone > białe do ribeye, karę za taniny z rybą, półwytrawny Riesling do ostrego dania, wykluczenie win deserowych do dań wytrawnych, pierwszeństwo Primary nad wyższym wynikiem modelu, wykluczenie par odrzuconych, filtr kieliszka, luzowanie budżetu z komunikatem, uczciwy Match Score, wzór dla stolika, odkładanie deserów, propozycję kieliszków, surowy wynik per danie przy stoliku, reguły `table.fit`, `table.budget_relaxed`, `table.people_default` i `table.quantity` (bloki `describe` o tych nazwach) oraz drafter importu;
-- **test złoty** (`packages/core/tests/engine-golden.test.ts`, migawki w `tests/__snapshots__/engine-golden.*.txt`): pełne wyniki `recommendForDish` dla każdego dania demo i `recommendForTable` dla każdej pary i trójki dań demo × 18 zestawów preferencji (domyślne, kieliszek / butelka, każdy styl, budżet 0 / 60 / 200, lżejsze / pełniejsze, klasyczne / odważne) oraz scenariusz z odrzuconymi parami. `npm run engine:matrix` obejmuje tylko `pairing_score`; test złoty pilnuje warstwy rankingu nad nim (filtry, tiery, okno „Najlepsza cena”, luzowanie budżetu, wagi stolika, premia i limit 50). Migawkę zmienia się świadomie (`npx vitest run tests/engine-golden.test.ts -u` w `packages/core`) tylko razem ze specyfikacją zmiany wyników i podniesieniem `ENGINE_VERSION`;
+- testy w `packages/core/tests/engine.test.ts` obejmują m.in.: determinizm, zakres 0–99 dla całej macierzy, czerwone > białe do ribeye, karę za taniny z rybą, półwytrawny Riesling do ostrego dania, wykluczenie win deserowych do dań wytrawnych, pierwszeństwo Primary nad wyższym wynikiem modelu, wykluczenie par odrzuconych, filtr kieliszka, luzowanie budżetu z komunikatem, uczciwy Match Score, wzór dla stolika, odkładanie deserów, propozycję kieliszków, surowy wynik per danie przy stoliku, reguły `table.fit`, `table.budget_relaxed`, `table.people_default` i `table.quantity` (bloki `describe` o tych nazwach), reguły odwróconego parowania `reverse.*` (blok `describe('reverse.*')`, w tym test relacyjny na danych Halki) oraz drafter importu;
+- **test złoty** (`packages/core/tests/engine-golden.test.ts`, migawki w `tests/__snapshots__/engine-golden.*.txt`): pełne wyniki `recommendForDish` dla każdego dania demo i `recommendForTable` dla każdej pary i trójki dań demo × 18 zestawów preferencji (domyślne, kieliszek / butelka, każdy styl, budżet 0 / 60 / 200, lżejsze / pełniejsze, klasyczne / odważne) oraz scenariusz z odrzuconymi parami. `npm run engine:matrix` obejmuje `pairing_score` (najlepsze wina do każdego dania) i, od E18 F3, dania do każdego aktywnego wina demo (`recommendDishesForWine`, pary sommeliera z `*`, liczba odrzuconych dań z `x`); test złoty pilnuje warstwy rankingu nad nim (filtry, tiery, okno „Najlepsza cena”, luzowanie budżetu, wagi stolika, premia i limit 50). Migawkę zmienia się świadomie (`npx vitest run tests/engine-golden.test.ts -u` w `packages/core`) tylko razem ze specyfikacją zmiany wyników i podniesieniem `ENGINE_VERSION`;
 - produkcyjnie dodatkowo: **testy złote** dla restauracji referencyjnych (ich własne karty); każda zmiana reguł pokazuje diff rankingów do akceptacji.
 
 ### Stałe silnika i `ENGINE_FACTS`
@@ -398,3 +399,19 @@ Warstwa działa na wyniku `recommendForDish` policzonym dla całej listy win (ty
 Stałe są propozycją bez danych (O3, O12); zmiana stałej lub reguły podnosi `RANKING_LAYER_VERSION`.
 
 **Zdarzenia użycia (U7).** `recommendations_viewed.props.items[].pick`, `wine_viewed.props.pick` i `wine_selected.props.pick` mają wartość `true` wyłącznie przy winie, które gość widział z etykietą (klucz nie istnieje przy pozostałych, więc zdarzenia bez wyboru są takie jak były). Warstwa uczenia (E17) nie czyta pozycji z flagą jako sygnału „pasuje” (O11), a statystyka par (E04) nadal liczy je jako `engine`; odróżnienie wyboru restauracji od wyboru silnika jest po tej fladze. `forTable` (G6, G11) warstwy nie używa.
+
+## Odwrócone parowanie: dania do wina (poza wersją reguł)
+
+Spec `2026-11-04-guest-experience-completion` (F3, Q12, R8). Gość, który zaczyna od wina (karta win G16), widzi dania, do których to wino pasuje. `packages/core/src/engine/reverse.ts` (`recommendDishesForWine(wine, dishes, pairings, { showUnreviewed, locale })`) to **warstwa nad `pairingScore`, nie nowe wagi**: ten sam wynik, ten sam próg `MIN_MODEL_SCORE` i te same tiery sommeliera co `recommendForDish`, więc danie stoi przy winie tylko na tych warunkach, na których wino stałoby przy daniu. `ENGINE_VERSION` bez zmian (Q18: podnosi go tylko E16); test złoty bez zmian migawek. Wołają ją `RecommendationService.forWine` (dania i pary z `PublishedView` opublikowanej wersji, wino tylko z tej restauracji, `showUnreviewed` z bieżących ustawień jak na G3) i strona G16 „dania do wina” (`/r/{slug}/wine/{wineId}/dishes`).
+
+| Reguła | Znaczenie |
+|---|---|
+| `reverse.inactive_wine` | wino nieaktywne nie ma dań (strona odpowiada 404) |
+| `reverse.rejected_excluded` | danie, którego parę z tym winem sommelier odrzucił, nie pojawia się nigdy |
+| `reverse.min_score` | danie bez pary sommeliera tylko od surowego wyniku `MIN_MODEL_SCORE` (62); para sommeliera — przy każdym wyniku (jak na G3) |
+| `reverse.sommelier_only` | przy `showUnreviewed = false` tylko pary sommeliera |
+| `reverse.order` | najpierw pary sommeliera (`primary` — tier 0, potem pozostałe zatwierdzone po `rank` — tier 1), potem surowy wynik malejąco, cena dania rosnąco, `dish.id` |
+| `reverse.raw_score` | wyświetlany Match Score to surowy `pairingScore`, bez premii; `sommelier` tylko przy parze `approved` / `modified`, więc tylko ona nosi pieczęć „Para sommeliera” |
+
+Lista nie ma limitu (karta dań jest krótka; wszystkie dania od progu). Uzasadnienie (`why`) to notatka sommeliera przy jego parze, inaczej wyjaśnienie silnika w języku strony. **Wybory restauracji** (warstwa niżej) układają wina w liście jednego dania; tu wino jest ustalone, więc warstwa nie działa: bez etykiety wyboru i nic nie staje nad parą sommeliera. Dania `tastingOnly` (E18 F5) pominie ta sama funkcja, gdy pole powstanie. Przegląd kalibracji: druga część `npm run engine:matrix` (2026-12-19: czerwone o wysokich taninach — Pauillac, Barbaresco, Crozes-Hermitage, Geyserville — prowadzą stekiem, dziczyzną lub tatarem, nigdy rybą; wina słodkie — deserami; para sommeliera zawsze nad propozycją silnika, także z niższym wynikiem, np. Morgon: kaczka 77 (para sommeliera) przed pierogami z gęsiną 86 (silnik); para główna przed pozostałymi parami sommeliera, np. Savigny: kaczka 80 przed risotto 90).
+

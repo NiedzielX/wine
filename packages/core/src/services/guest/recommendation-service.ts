@@ -2,6 +2,8 @@ import type { Dish, GuestPreferences, Restaurant, Wine } from '../../domain/type
 import { DEFAULT_PREFS, DEFAULT_RESTAURANT_SETTINGS } from '../../domain/types';
 import { rankForGuest } from '../../ranking/rank-for-guest';
 import type { RankedItem, RankedResult } from '../../ranking/restaurant-picks';
+import { recommendDishesForWine, type ReverseResult } from '../../engine/reverse';
+import { wineListForGuest, type WineList } from '../../guest/wine-list';
 import { recommendForTable, tablePeople, tableQuantity, type TableOptions, type TableQuantity, type TableResult } from '../../engine/table';
 import { MAX_TABLE_DISHES } from '../../guest/prefs';
 import type { Repositories } from '../../ports/repositories';
@@ -31,6 +33,19 @@ export interface WineDetails {
   dish: Dish | null;
   /** how well the wine fits that dish, with the sommelier's note when there is one */
   match: RankedItem | null;
+}
+
+/** G16, "list" state: the restaurant and its wine list under the guest's filters. */
+export interface GuestWineList {
+  restaurant: Restaurant;
+  list: WineList;
+}
+
+/** G16, "dishes for this wine" state. */
+export interface WineDishes {
+  restaurant: Restaurant;
+  wine: Wine;
+  result: ReverseResult;
 }
 
 export class RecommendationService {
@@ -107,6 +122,35 @@ export class RecommendationService {
       }).items.find((i) => i.wine.id === wine.id) ?? null;
     }
     return { restaurant: c.restaurant, wine, dish, match };
+  }
+
+  /**
+   * The guest's wine list (G16, spec 2026-11-04-guest-experience-completion, R7): the visible and active wines of the
+   * published view under the guest's style, serving and budget filters (`passesHardFilters`, as on G3). Null for an
+   * unknown restaurant.
+   */
+  async wineList(slug: string, prefs: Partial<GuestPreferences> = {}, locale?: Locale): Promise<GuestWineList | null> {
+    const view = await this.view(slug);
+    if (!view) return null;
+    const c = this.content(view, locale);
+    return { restaurant: c.restaurant, list: wineListForGuest(view.wines.map(c.wine), { ...DEFAULT_PREFS, ...prefs }) };
+  }
+
+  /**
+   * The dishes for one wine (G16, R8): `recommendDishesForWine` on the published view's dishes and pairings, with the
+   * restaurant's live "unreviewed" setting (as on G3). Null for an unknown restaurant, a wine guests do not know (another
+   * restaurant's, or added after the publish) and an inactive wine: the page answers 404. The restaurant's picks are
+   * not applied: they order wines for a dish, and here the wine is fixed.
+   */
+  async forWine(slug: string, wineId: string, locale?: Locale): Promise<WineDishes | null> {
+    const view = await this.view(slug);
+    const raw = view?.wine(wineId);
+    if (!view || !raw || !raw.active) return null;
+    const c = this.content(view, locale);
+    const { showUnreviewed } = view.restaurant.settings ?? DEFAULT_RESTAURANT_SETTINGS;
+    const pairings = view.pairings.filter((p) => p.wineId === raw.id).map(c.pairing);
+    const result = recommendDishesForWine(c.wine(raw), view.dishes.map(c.dish), pairings, { showUnreviewed, locale: locale ?? 'en' });
+    return { restaurant: c.restaurant, wine: c.wine(raw), result };
   }
 
   /**
