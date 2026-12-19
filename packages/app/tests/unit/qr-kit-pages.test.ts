@@ -20,7 +20,7 @@ async function renderQr(search: Record<string, string | string[]> = {}, lang: 'e
   const { prelude } = await prerender(createElement(QrPage as unknown as Page, { params: Promise.resolve({ slug: 'halka' }), searchParams: Promise.resolve(search) }));
   return (await new Response(prelude).text()).replace(/<!-- -->/g, '');
 }
-const text = (h: string) => h.replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '\'').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+const text = (h: string) => h.replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '\'').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const all = (h: string, re: RegExp) => [...h.matchAll(re)].map((m) => m[1]);
 const printButton = (h: string) => /<button[^>]*data-print-button[^>]*>/.exec(h)?.[0] ?? '';
 let manager = '';
