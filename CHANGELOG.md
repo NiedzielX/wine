@@ -4,6 +4,9 @@ Format wg [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), po polsku ja
 
 ## [Unreleased]
 
+### Karta win dla gościa (E18 F3, `2026-11-04-guest-experience-completion`)
+- Nowy ekran gościa **G16**: karta win `/r/{slug}/wines` (ceny kieliszka i butelki, numer z karty, filtry stylu, porcji i budżetu jako linki, bez JavaScriptu) i dania do wina `/r/{slug}/wine/{wineId}/dishes` z odwróconego parowania (`engine/reverse.ts`: ten sam wynik i próg 62, pary sommeliera na górze z pieczęcią tylko przy `approved`/`modified`, bez dań odrzuconych); link na G7, karta na G0, zdarzenia `wine_list_viewed` i `wine_dishes_viewed`. `ENGINE_VERSION` bez zmian; filtr diet dojdzie z F2 (#239).
+
 ## [1.0.0] - 2026-11-28
 
 ### Bezpieczeństwo
