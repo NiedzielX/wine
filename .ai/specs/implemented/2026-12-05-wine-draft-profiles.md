@@ -1,5 +1,5 @@
 ---
-status: approved
+status: implemented
 created: 2026-12-05
 owner: Filip Niedziela
 related: [.ai/specs/2026-12-04-il-padrino-tenant.md (Q6), .ai/runs/2026-12-05-wine-draft-profiles.md, .ai/specs/research/2026-12-04-il-padrino/engine-preview.md]
@@ -48,3 +48,5 @@ Pod-agent ze świeżym kontekstem, 2026-12-05. Uwzględnione: uwzględnione: war
 
 ## Realizacja
 Zaimplementowane w PR „engine: richer wine draft profiles” (gałąź `engine/wine-draft-profiles`), log `.ai/runs/2026-12-05-wine-draft-profiles.md`. Wszystkie AC sprawdzone testami (`packages/core/tests/engine.test.ts`, blok `draftWineProfile`), `engine:matrix` bez zmian. Kod powstał na polecenie właściciela w rozmowie (2026-12-05), zanim status zmienił się na `approved`. Status ustawia człowiek: po zmianie na `approved` i merge'u agent przenosi plik do `implemented/`. Odstępstwa: Turbiana jako verdicchio (zamiast „trebbiano di lugana” z R1); aromatyczność +1 dla rosé i win półwytrawnych (rozróżnia szampany Mumm); szampan także przy znanym szczepie.
+
+Zmergowane jako #227 (commit `e01442f`, 2026-12-05). Przed mergem: przegląd niezależny jako osobna sekcja (wymóg `check:context`) i poprawka zgłoszenia CodeQL `js/polynomial-redos` w `grapeKey` (procenty usuwane słowo po słowie, test na 100 000 cyfr).
