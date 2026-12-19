@@ -28,12 +28,22 @@ describe('demo:il-padrino without a database', () => {
     expect(parseInput([], { DATABASE_URL: DB })).toEqual({ owner: { ...DEMO_OWNER, password: DEMO_PASSWORD, demo: true }, errors: [] });
   });
 
+  it('allows the demo owner in production only with ALLOW_DEMO_DATA=true; a private owner needs no flag; warns without NODE_ENV', () => {
+    expect(parseInput([], { DATABASE_URL: DB, NODE_ENV: 'production', ALLOW_DEMO_DATA: 'true' }).owner).toMatchObject({ demo: true });
+    expect(parseInput([], { DATABASE_URL: DB, NODE_ENV: 'production', DEMO_OWNER_EMAIL: 'owner@example.com' }).owner).toMatchObject({ demo: false });
+    const warn = vi.fn();
+    expect(parseInput([], { DATABASE_URL: DB }, warn).owner).toMatchObject({ demo: true });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('NODE_ENV is not set'));
+  });
+
   it.each([
     ['no DATABASE_URL', [], { DEMO_OWNER_EMAIL: 'owner@example.com' }, 'DATABASE_URL is not set'],
     ['a password without an e-mail', [], { DATABASE_URL: DB, USER_PASSWORD: 'a long passphrase' }, 'set both'],
     ['an invalid e-mail', [], { DATABASE_URL: DB, DEMO_OWNER_EMAIL: 'not-an-email' }, 'DEMO_OWNER_EMAIL must be a valid'],
     ['a short password', [], { DATABASE_URL: DB, DEMO_OWNER_EMAIL: 'owner@example.com', USER_PASSWORD: 'short' }, 'at least 12'],
-    ['an argument', ['--slug', 'halka'], { DATABASE_URL: DB }, 'Usage']
+    ['an argument', ['--slug', 'halka'], { DATABASE_URL: DB }, 'Usage'],
+    ['the demo owner in production without ALLOW_DEMO_DATA', [], { DATABASE_URL: DB, NODE_ENV: 'production' }, 'PUBLIC password'],
+    ['the demo owner in a typo environment', [], { DATABASE_URL: DB, NODE_ENV: 'prod', ALLOW_DEMO_DATA: 'yes' }, 'PUBLIC password']
   ])('exits 1 on %s and never opens the ORM', async (_label, argv, env, message) => {
     expect(await run(argv, env, deps)).toBe(1);
     expect(err.join('\n')).toContain(message);

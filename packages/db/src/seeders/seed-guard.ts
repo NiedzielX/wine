@@ -63,3 +63,19 @@ export function assertInviteCommandAllowed(environment: Environment = process.en
     throw new SeedRefusedError(`Refusing to issue an invitation with NODE_ENV=${environment.NODE_ENV!.trim()}: this command is for development and trial instances. Nothing was written. Set ALLOW_DEMO_DATA=true only on a trial instance; on a real installation the owner invites in the panel (A15).`);
   }
 }
+
+/**
+ * The same environment rule for `npm run demo:il-padrino` when it uses the DEMO owner account (public password): refused in a
+ * protected environment unless ALLOW_DEMO_DATA=true (the demo deployment on purpose). A private owner (DEMO_OWNER_EMAIL) does not
+ * need it. Runs before anything is read from or written to the database.
+ */
+export function assertDemoOwnerAllowed(environment: Environment = process.env, warn: (message: string) => void = (m) => { process.stderr.write(`${m}\n`); }): void {
+  if (blank(environment.NODE_ENV)) {
+    warn('Warning: NODE_ENV is not set, so demo:il-padrino cannot tell whether this is production. The demo owner (public password) is used as in development.');
+    return;
+  }
+  if (!isProtectedEnvironment(environment)) return;
+  if (environment.ALLOW_DEMO_DATA?.trim() !== 'true') {
+    throw new SeedRefusedError(`Refusing to use the demo owner account with NODE_ENV=${environment.NODE_ENV!.trim()}: it has a PUBLIC password. Nothing was written. Set DEMO_OWNER_EMAIL for a private owner, or ALLOW_DEMO_DATA=true on the demo instance.`);
+  }
+}

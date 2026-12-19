@@ -5,13 +5,19 @@
 # `il_padrino`, default false) `npm run demo:il-padrino`.
 #   db:migrate       all-or-nothing in one transaction; nothing is changed when a migration fails.
 #   db:seed          writes the DEMO restaurant, its menu and the demo accounts, which have a PUBLIC password. Run it ONLY
-#                    against a throwaway demo database; never against a production database.
+#                    against the demo database (the one the public demo deployment reads, ALLOW_DEMO_DATA=true there);
+#                    never against the database of a real installation with real restaurants.
 #   demo:il-padrino  puts the Il Padrino demo restaurant live (restaurant, owner, theme, menu and wine import, sommelier
 #                    pairs, publish); idempotent, a second run changes nothing. The owner: with the optional environment
 #                    secrets DEMO_OWNER_EMAIL and DEMO_OWNER_PASSWORD (min. 12 characters; needed only until the account
 #                    exists) it is that PRIVATE account; without both it is the demo account wlasciciel@il-padrino.demo
 #                    with the PUBLIC demo password of the Halka demo accounts (same model, demo database only). Setting
-#                    only DEMO_OWNER_PASSWORD fails the guard.
+#                    only DEMO_OWNER_PASSWORD fails the guard. Once Il Padrino has a private owner, a run without the
+#                    secrets stops instead of adding the demo owner. A re-run restores the CSV state of Il Padrino
+#                    (pairs, deleted rows) and publishes pending drafts, so panel edits there are overwritten.
+#                    Dispatch `il_padrino: true` normally with `seed: false`: the seed default (true) is meant for the
+#                    first run of an empty demo database (on an existing one it only fills missing translations, and
+#                    with NODE_ENV=production the seed guard refuses a database that already holds Il Padrino).
 # What it does NOT do: deploy, change Vercel settings, run on a schedule or on pull requests, print the database address.
 #
 # The address comes from the secret DEMO_DATABASE_URL of the GitHub environment `demo-database` (Settings -> Environments;
@@ -30,16 +36,16 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type DEMO to confirm that the secret points at a throwaway DEMO database (not production)'
+        description: 'Type DEMO to confirm that the secret points at the demo database read by the demo deployment (ALLOW_DEMO_DATA), not a real installation'
         required: true
         type: string
       seed:
-        description: 'Also load the demo data (restaurant, menu, demo accounts with a public password)'
+        description: 'Also load the Halka demo data (restaurant, menu, demo accounts with a public password); untick it when running only il_padrino'
         required: false
         type: boolean
         default: true
       il_padrino:
-        description: 'Also put the Il Padrino demo restaurant live (owner: DEMO_OWNER_EMAIL/DEMO_OWNER_PASSWORD, else a demo account with the public password)'
+        description: 'Also put the Il Padrino demo restaurant live (usually with seed unticked; owner: DEMO_OWNER_EMAIL/DEMO_OWNER_PASSWORD, else a demo account with the public password)'
         required: false
         type: boolean
         default: false

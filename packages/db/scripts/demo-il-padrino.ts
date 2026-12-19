@@ -23,6 +23,7 @@ import {
   PgRestaurantRepository, PgRestaurantWriteRepository, PgSalesRepository, PgWineRepository, PgWineWriteRepository
 } from '../src/repositories';
 import { PgImportRepository } from '../src/repositories/import';
+import { assertDemoOwnerAllowed } from '../src/seeders/seed-guard';
 import { createRestaurant, ensureOwner, pendingMigrations } from './restaurant-bootstrap';
 import { applyPairs, parsePairs } from './restaurant-pairings';
 import { applyTheme } from './restaurant-theme';
@@ -59,7 +60,7 @@ export function maskEmail(email: string): string {
 }
 
 /** Validates the arguments and the environment; returns every problem at once (nothing here touches the database). */
-export function parseInput(argv: string[], env: NodeJS.ProcessEnv): { owner: Owner | null; errors: string[] } {
+export function parseInput(argv: string[], env: NodeJS.ProcessEnv, warn?: (message: string) => void): { owner: Owner | null; errors: string[] } {
   const errors: string[] = [];
   try {
     parseArgs({ args: argv, options: {}, strict: true, allowPositionals: false });
@@ -71,7 +72,13 @@ export function parseInput(argv: string[], env: NodeJS.ProcessEnv): { owner: Own
   const password = env.USER_PASSWORD ?? '';
   let owner: Owner | null = null;
   if (!email && !password) {
-    owner = { ...DEMO_OWNER, password: DEMO_PASSWORD, demo: true };
+    // the seeder's environment rule: no public-password account in a protected environment without ALLOW_DEMO_DATA=true
+    try {
+      assertDemoOwnerAllowed(env, warn);
+      owner = { ...DEMO_OWNER, password: DEMO_PASSWORD, demo: true };
+    } catch (e) {
+      errors.push(e instanceof Error ? e.message : String(e));
+    }
   } else if (!email) {
     errors.push('USER_PASSWORD is set but DEMO_OWNER_EMAIL is not: set both (private owner) or neither (demo owner).');
   } else if (!EMAIL_PATTERN.test(email)) {
@@ -165,6 +172,13 @@ export async function run(argv: string[], env: NodeJS.ProcessEnv, deps: DemoDeps
 
     // 1. restaurant and owner
     const exists = await orm.em.fork().count(RestaurantEntity, { slug: SLUG }) > 0;
+    if (exists && owner.demo) {
+      // once the restaurant has a private owner, the public-password account must not be (re)used as its owner
+      const owners = await orm.em.fork().find(MembershipEntity, { restaurant: { slug: SLUG }, role: 'owner', status: 'active' }, { populate: ['user'] });
+      if (owners.some((m) => !m.user.email.endsWith('.demo'))) {
+        throw new StepError(`"${SLUG}" already has a private owner, so the demo owner (public password) is not used. Set DEMO_OWNER_EMAIL (and USER_PASSWORD if the account is new) to run as a private owner. Nothing was saved.`);
+      }
+    }
     const ownerInput = { ownerEmail: owner.email, ownerName: owner.name };
     const outcome = exists
       ? await ensureOwner(orm, SLUG, ownerInput, owner.password)
@@ -206,7 +220,7 @@ export async function run(argv: string[], env: NodeJS.ProcessEnv, deps: DemoDeps
     return 0;
   } catch (e) {
     console.error(`Error: ${scrub(e instanceof Error ? e.message : String(e), env, owner)}`);
-    if (e instanceof StepError) console.error('Steps already done are kept; run the command again after fixing the cause.');
+    if (e instanceof StepError && !e.message.includes('Nothing was saved')) console.error('Steps already done are kept; run the command again after fixing the cause.');
     return 1;
   } finally {
     await orm?.close(true);

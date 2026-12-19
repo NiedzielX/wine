@@ -9,6 +9,7 @@ import { DATA_DIR, DEMO_OWNER, run, type DemoDeps } from '../scripts/demo-il-pad
 import { verifyPassword } from '../src/auth';
 import { ormConfig } from '../src/config';
 import { NodeImportFileParser } from '../src/import';
+import { DemoSeeder } from '../src/seeders/DemoSeeder';
 
 // demo:il-padrino on a fresh, migrated PostgreSQL database: one run puts the restaurant live (51 dishes, 19 wines,
 // 102 reviewed pairs, a published version, the theme); a second run changes no row of any table
@@ -103,6 +104,28 @@ describe('demo:il-padrino on PostgreSQL', () => {
     });
   });
 
+  describe('next to the seeded Halka demo restaurant', () => {
+    it('leaves every Halka row and Halka account exactly as it was', async () => {
+      const url = await migrated('demo_il_padrino_next_to_halka');
+      const orm = await open(url);
+      try { await new DemoSeeder().run(orm.em.fork()); } finally { await orm.close(true); }
+      const halka = String((await query(url, `select id from restaurant where slug = 'halka'`))[0].id);
+      const scoped = (await query(url, `select table_name from information_schema.columns where table_schema = 'public' and column_name = 'restaurant_id' order by table_name`)).map((r) => String(r.table_name));
+      const halkaState = async () => {
+        const out: Record<string, unknown> = {};
+        for (const t of scoped) out[t] = (await query(url, `select count(*) || ':' || coalesce(md5(string_agg(md5(x::text), '' order by md5(x::text))), '') as d from "${t}" x where restaurant_id = '${halka}'`))[0].d;
+        out.restaurant = await query(url, `select md5(x::text) as d from restaurant x where id = '${halka}'`);
+        out.users = await query(url, `select md5(u::text) as d from app_user u where id in (select user_id from membership where restaurant_id = '${halka}') order by 1`);
+        return out;
+      };
+      const before = await halkaState();
+      expect(scoped.length).toBeGreaterThan(5);
+      expect(await run([], { DATABASE_URL: url }, deps(url))).toBe(0);
+      expect(out.join('\n')).toMatch(/^5\/5 Published version 1/m);
+      expect(await halkaState()).toEqual(before);
+    });
+  });
+
   describe('without the owner variables (demo owner, public password)', () => {
     let url: string;
     beforeAll(async () => { url = await migrated('demo_il_padrino_demo_owner'); });
@@ -131,6 +154,13 @@ describe('demo:il-padrino on PostgreSQL', () => {
       expect(owners.map((o) => o.email)).toEqual([OWNER_EMAIL, DEMO_OWNER.email]);
       expect((await query(url, `select count(*)::int as n from restaurant`))[0].n).toBe(1);
       expect((await query(url, `select count(*)::int as n from published_version`))[0].n).toBe(1);
+    });
+
+    it('refuses the demo owner once the restaurant has a private owner: exit 1, no table changed', async () => {
+      const before = await digest(url);
+      expect(await run([], { DATABASE_URL: url }, deps(url))).toBe(1);
+      expect(err.join('\n')).toContain('already has a private owner');
+      expect(await digest(url)).toEqual(before);
     });
 
     it('refuses before writing when migrations are pending', async () => {
