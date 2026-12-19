@@ -31,7 +31,7 @@ async function render(page: unknown, params: Record<string, string>, search: Rec
   return (await new Response(prelude).text()).replace(/<!-- -->/g, '');
 }
 const settle = async () => { await Promise.all(next().afterTasks.splice(0)); };
-const textOf = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'");
+const textOf = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&'); // `&amp;` last: no double unescaping
 const attrs = (html: string, name: string) => [...html.matchAll(new RegExp(`${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
 const hrefs = (html: string) => attrs(html, 'href').map((h) => h.replace(/&amp;/g, '&'));
 
