@@ -60,13 +60,13 @@
     "test-env:down": "sh .ai/scripts/test-env-down.sh"
   },
   "devDependencies": {
-    "@types/node": "22.20.5",
-    "@vitest/coverage-v8": "5.1.0",
-    "oxlint": "1.93.0",
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "oxlint": "1.96.0",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
-    "vite": "8.3.7",
-    "vitest": "5.1.0"
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   },
   "overrides": {
     "cross-spawn": "7.1.2"
