@@ -38,7 +38,7 @@ Wspólne zasady:
     | Ekran | Zdarzenie | `dish_id` / `wine_id` | `props` (oprócz `menuVersion`) | Od |
     |---|---|---|---|---|
     | G0 bez `sid` | `guest_session_started` | – | `source: 'qr'` | F1 |
-    | inna strona gościa (G1, G3, G5–G8, G12) bez `sid` | `guest_session_started` | – | `source: 'link'` | F1 |
+    | inna strona gościa (G1, G3, G5–G8, G12, G16) bez `sid` | `guest_session_started` | – | `source: 'link'` | F1 |
     | G0 z menu, G1 | `menu_viewed` | – | – | F1 |
     | G3 (bez `sheet`; arkusz filtrów nie zapisuje) | `recommendations_viewed` | dish | `wineIds` (kolejność wyświetlenia), `items: [{ wineId, tier, pick? }]` (`sommelier_primary` \| `sommelier` \| `engine`; `pick: true` tylko przy pozycji z etykietą „Wybór restauracji”, spec `2026-11-18-restaurant-picks`, U7), `prefs` (tylko niedomyślne) | F1 |
     | G6 (wynik; nie ekran „Add at least two dishes”) | `table_recommendation_viewed` | – | `dishIds` (opublikowane dania z `dishes=`, najwyżej 12, w tej kolejności), `wineIds` (kolejność wyświetlenia; pusty wynik → `[]`), `budgetRelaxed` (budżet zdjęty, bo wykluczył wszystkie butelki — E08 R13), `people` (tylko gdy liczbę osób wybrano — E08 F4) | F2 |
@@ -46,6 +46,8 @@ Wspólne zasady:
     | G8 (wino aktywne) | `wine_selected` | dish (tylko `context: 'dish'`), wine | `serving` (`glass` tylko dla wina z ceną kieliszka, inaczej `bottle` — jak na ekranie), `context` (jak G7), `pick: true` (jak w G7, tylko `context: 'dish'`), `dishIds` (tylko `table`: opublikowane dania z `table=`, nieznane pominięte), `people` (tylko `table` z wybraną liczbą osób — E08 F4) | F2 |
     | G9 (`dish=` jawnie, danie z opublikowanego menu) | `staff_lookup` | dish | `source: 'staff'`, `prefs` (tylko niedomyślne), `wineIds` (kolejność wyświetlenia; pusty wynik → `[]`) | F3 |
     | G12 „How we pick your wine” (spec `2026-10-16-how-it-works-explanations`, Q9) | `explainer_viewed` | – | – | E07 F2 |
+    | G16 karta win (spec `2026-11-04-guest-experience-completion`, R18) | `wine_list_viewed` | – | `prefs` (tylko niedomyślne), `wineIds` (kolejność wyświetlenia; pusty wynik → `[]`) | E18 F3 |
+    | G16 dania do wina (wino aktywne tej restauracji; 404 nie zapisuje) | `wine_dishes_viewed` | – / wine | `dishIds` (kolejność wyświetlenia; pusty wynik → `[]`) | E18 F3 |
     | G11 (≥ 2 opublikowane dania; nie komunikat „Tick at least two dishes”) | `staff_table_lookup` | – / butelka pokazana jako pierwsza (pusty wynik → `null`) | `source: 'staff'`, `dishIds` (opublikowane dania w kolejności karty, najwyżej 12), `wineIds` (kolejność wyświetlenia; pusty wynik → `[]`), `pickedWineId` (tylko gdy `wine=` wskazuje wino z wyniku — „Choose this one”), `prefs` (tylko niedomyślne, bez `serving`), `splitSuggested`, `budgetRelaxed`, `people` (tylko gdy wybrano — F4) | E08 F2 |
 
     `guest_session_started` jest w tym samym zapisie co pierwsze zdarzenie strony. G9 i G11 nigdy nie rozpoczynają sesji gościa: kelner ma własny `sid` (link „For staff” nie niesie `sid` gościa), więc jego lookupy nie wchodzą do liczby sesji gości. `source` jest tylko w `guest_session_started`, `staff_lookup` i `staff_table_lookup`. Konwersję i skuteczność par (E04, E10) liczy się z `wine_selected` z `context: 'dish'` po kolumnach `dish_id`/`wine_id`, a źródło pary z `items[].tier` ostatniego `recommendations_viewed` tej sesji dla dania. Nazwy z tabel „Analytics” niżej, których nie ma w katalogu (np. `recommendation_clicked`, `filters_opened`), wymagają JS i `POST /public/events` — planowane, nie zapisywane.
@@ -71,6 +73,7 @@ Wspólne zasady:
 | Walidacje | slug `[a-z0-9-]{2,40}`; restauracja aktywna i opublikowana |
 | Permissions | publiczny |
 | API | `GET /public/restaurants/{slug}` |
+| Karta win | (E18 F3, spec `2026-11-04-guest-experience-completion`, Q13, R7) pod listą dań, tylko z opublikowanym menu i co najmniej jednym aktywnym winem: tytuł „Starting with the wine?” / „Zaczynasz od wina?”, zdanie „Browse our wine list and see which dishes each wine goes with.”, przycisk drugorzędny „See the wine list” / „Zobacz kartę win” → G16 (z preferencjami, `lang` i `sid`) |
 | Analytics | `guest_session_started {source: qr}`, `menu_viewed` |
 | Wyjaśnienie | „How do we pick your wine?” / „Jak dobieramy wino?” (`data-explain="landing"`) pod „Pick your dish” i jego leadem, nad listą dań (bez opublikowanego menu nie ma wyjaśnienia, link do G12 zostaje): do `dishLimit` win z karty restauracji do wybranego dania; wina z pieczęcią to pary sommeliera ({Wine Director}, przy pustym — „the restaurant’s sommelier”); pozostałe według zasad łączenia wina z jedzeniem (tylko przy „Fill empty places…”); producenci nie płacą za miejsce na liście |
 
@@ -196,6 +199,7 @@ Ekran połączony z G3 (spec `.ai/specs/implemented/2026-10-15-guest-short-path-
 | Walidacje | kieliszek nieaktywny, gdy `glassPrice = null` („Not poured by the glass”); ze stolika domyślnie butelka; ze stolika `people` (E08 F4) przechodzi dalej: ukryte pole formularza do G8 i link powrotu do G6 (ilości G7 nie pokazuje) |
 | Permissions | publiczny |
 | API | `GET /public/wines/{id}?dishId=` (z wynikiem dopasowania) |
+| Dania do wina | (E18 F3, Q13) pod profilem w kropkach link „What does this wine go with?” / „Z czym to wino smakuje?” → G16 „dania do wina” (z preferencjami, `lang` i `sid`); tylko dla wina aktywnego |
 | Analytics | `wine_viewed {wineId, dishId, context}` (zapis serwera, E02 F2); `wine_selected` zapisuje G8 (po „Choose this wine”) |
 | Wyjaśnienie | „What does this score mean?” / „Co znaczy ta ocena?” (`data-explain="wine"`) pod blokiem uzasadnienia (bez wyniku — pod faktami): z wynikiem — co znaczy procent (albo kieliszek) dla tego dania i skąd uzasadnienie; bez wyniku — dlaczego go tu nie ma; zawsze — kropki to profil 0–5 z opisu restauracji |
 
@@ -262,6 +266,52 @@ Spec `2026-10-16-whole-table-waiter-path` (E08 faza 2, R5–R7, R11, R13). Telef
 | Analytics | `staff_table_lookup` (katalog wyżej): przy ≥ 2 opublikowanych daniach, także przy pustym wyniku; kolejne „Choose this one” to kolejne zdarzenie z `pickedWineId`; sesja kelnera bez `guest_session_started` |
 | Wyjaśnienie | „How is the table bottle chosen?” / „Jak wybieramy butelkę do stolika?” (`data-explain="staffTable"`), jedno na ekranie, pod wynikiem i nad formularzem: ocena per danie, wynik stołu = średnia (`tableMeanWeight`, dania główne ×`tableMainsWeight`) i najsłabsze danie (`tableMinWeight`); „pasuje” = co najmniej `tableFitThreshold`%, odrzucona para nigdy; desery osobno; pieczęć i +`tableSommelierBonus` pkt do wyniku stołu (nie do procentu przy daniu), odrzucona najwyżej `tableRejectedCap`%; kieliszki poniżej `compromiseThreshold`/`weakDishThreshold`; ilość ok. `tableMlPerPerson` ml na osobę, jeśli wszyscy piją to samo wino, najwyżej `tableMaxExtraGlasses` kieliszki zamiast kolejnej butelki, dopiero po wyborze liczby osób (F4). Liczby z `ENGINE_FACTS`, bez „AI” i bez obietnicy pierwszeństwa w kolejności |
 | Układ | 390 px: jedna kolumna, kafle w 2 kolumnach, bez poziomego przewijania; ≥ 1024 px: kolumna do 720 px, przycisk pod formularzem (nie przyklejony) |
+
+## G16 Wine list — `/r/{slug}/wines?styles=&serving=&maxPrice=`
+
+Spec `2026-11-04-guest-experience-completion` (E18 F3, Q13, R7, R18). Stan „karta”; stan „dania do wina” niżej. Filtr diet (R9, AC16) dojdzie z F2.
+
+| Pole | Opis |
+|---|---|
+| Cel | Gość, który zaczyna od wina, przegląda kartę win i przechodzi do dań, do których wino pasuje |
+| Użytkownik | Gość |
+| Funkcje | filtry stylu, porcji i budżetu jako linki (te same parametry `styles`, `serving`, `maxPrice` i ten sam filtr `passesHardFilters` co G3; bez łagodzenia budżetu) w natywnym `<details>` „Filters” / „Filtry” (otwarte, gdy filtr jest włączony; podsumowanie „Filters · n”); nazwa wina → G7; „What does it go with?” / „Z czym smakuje?” → G16 „dania do wina”; „Back” → G0; przełącznik języka |
+| Komponenty UI | top bar (nazwa restauracji); `h1` „Wine list” / „Karta win”, lead; przyklejony spis stylów (kotwice `#style-{style}`, gdy jest więcej niż jedna sekcja); sekcje stylów w kolejności `WINE_STYLES`, w sekcji wina po numerze z karty (`listNumber`, brak na końcu), nazwie i `id`; wiersz: nazwa (serif), producent, region i rocznik, „No. n” / „Nr n”, „Glass {ml} ml · {cena}” albo „Not poured by the glass”, „Bottle {ml} ml · {cena}”, link do dań (cel ≥ 44 px) |
+| Dane wejściowe | `RecommendationService.wineList(slug, prefs, locale)`: aktywne i widoczne wina opublikowanej wersji (`PublishedView.wines`), czysta `wineListForGuest` w `core` |
+| Dane wyjściowe | brak |
+| Loading | n/d (strona serwerowa) |
+| Empty | filtry wykluczyły wszystko → `EmptyState` „No wine fits your filters” + „Clear filters” / „Wyczyść filtry” (link do G16 bez filtrów); restauracja bez aktywnych win → „Tonight’s wine list is being updated” |
+| Error | nieznany slug → 404 „This menu isn’t available” |
+| Success | n/d |
+| Walidacje | parametry jak G3 (`parseGuestPrefs`) |
+| Permissions | publiczny |
+| API | brak (dane przez serwis po stronie serwera) |
+| Analytics | `wine_list_viewed` (`prefs`, `wineIds`); bez `sid` — także `guest_session_started {source: link}` |
+| Wyjaśnienie | brak (lista, nie wynik silnika); działa bez JavaScriptu |
+| Układ | 390 px: jedna kolumna, bez poziomego przewijania; ≥ 1024 px: kolumna do 720 px |
+
+## G16 Dishes for this wine — `/r/{slug}/wine/{wineId}/dishes`
+
+Stan „dania do wina” G16 (E18 F3, Q12, R8): odwrócone parowanie `recommendDishesForWine` (`docs/RECOMMENDATION_ENGINE.md`, „Odwrócone parowanie”).
+
+| Pole | Opis |
+|---|---|
+| Cel | Pokazać, do których dań z menu pasuje wybrane wino, z parą sommeliera na górze |
+| Użytkownik | Gość |
+| Funkcje | danie → G7 tego wina z daniem (`?dish=`, kieliszek z wynikiem dla dania); „About this wine” / „O tym winie” → G7; „Back to the wine list” / „Wróć do karty win” → G16; „Back” w top barze → G16 |
+| Komponenty UI | nagłówek wina (nazwa, producent i styl, region, ceny kieliszka i butelki); `h2` „Goes with” / „Pasuje do”, lead; lista dań (`data-dish`, `data-tier`): nazwa, kategoria i cena, pieczęć „Sommelier’s pairing” / „Para sommeliera” tylko przy parze `approved` / `modified` (`data-seal="sommelier"`), uzasadnienie (notatka sommeliera albo zasady łączenia), Match glass z surowym wynikiem (albo bez liczby przy `showScores = false`); bez etykiety „Wybór restauracji” |
+| Dane wejściowe | `RecommendationService.forWine(slug, wineId, locale)`: wino tej restauracji (aktywne), dania i decyzje opublikowanej wersji, `showUnreviewed` bieżące |
+| Dane wyjściowe | brak |
+| Loading | n/d (strona serwerowa) |
+| Empty | żadne danie nie przechodzi progu → `EmptyState` „No dish to suggest yet” / „Your waiter will gladly suggest a dish for this wine.” + powrót do karty win |
+| Error | wino nieaktywne, obce (innej restauracji), nieznane lub niepoprawny identyfikator, nieznany slug → 404 „This menu isn’t available” |
+| Success | n/d |
+| Walidacje | `wineId` UUID |
+| Permissions | publiczny |
+| API | brak (dane przez serwis po stronie serwera) |
+| Analytics | `wine_dishes_viewed` (`wine_id`, `dishIds`); bez `sid` — także `guest_session_started {source: link}` |
+| Wyjaśnienie | „How do we choose these dishes?” / „Jak dobieramy te dania?” (`data-explain="wineDishes"`) pod leadem: pary sommeliera pierwsze ({Wine Director}); pozostałe według zasad łączenia od `minModelScore`% (tylko przy „Fill empty places…”); procent to dopasowanie dania i wina, cena go nie podnosi; danie odrzucone przez sommeliera nie pojawia się nigdy |
+| Układ | 390 px: jedna kolumna, bez poziomego przewijania; ≥ 1024 px: kolumna do 720 px |
 
 ## G12 How we pick your wine — `/r/{slug}/how-it-works`
 

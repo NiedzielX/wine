@@ -60,7 +60,7 @@ Format linii (najnowsze na górze):
 - [2026-10-19] [Axe w jsdom nie mierzy kontrastu](lessons/2026-10-19-axe-in-jsdom-limits.md) — kontrast liczy `src/stories/contrast.ts` z tokenów.
 - [2026-10-19] [W świeżym worktree najpierw pełna `npm install`](lessons/2026-10-19-full-install-before-adding-deps.md) — instalacja z `-w` zostawia `node_modules` bez narzędzi roota.
 - [2026-10-18] [Element tylko z JavaScriptem: `useSyncExternalStore`](lessons/2026-10-18-script-only-ui-use-sync-external-store.md) — nie `setState` w `useEffect`.
-- [2026-10-17] [E2E „bez JavaScriptu” w agent-browser](lessons/2026-10-17-e2e-without-javascript.md) — `route '**/*.js' --abort` przed pierwszym `open`, klikaj przez `eval`.
+- [2026-10-17] [E2E „bez JavaScriptu” w agent-browser](lessons/2026-10-17-e2e-without-javascript.md) — `route '**/*.js' --abort` przed pierwszym `open`, klikaj przez `eval`; wynik `eval` to już JSON — bez `JSON.stringify` w środku (akt. 2026-12-19).
 - [2026-10-17] [`headers()` w Next.js 16 ukrywa nagłówki routera](lessons/2026-10-17-nextjs-headers-hide-router-prefetch.md) — prefetch rozpoznawaj w proxy.
 - [2026-10-16] [Bez Dockera PostgreSQL z `embedded-postgres`](lessons/2026-10-16-postgres-without-docker.md) — poza repozytorium; równoległe agenty: własny katalog i port.
 - [2026-10-16] [Strony serwerowe testuj w Vitest przez `prerender`](lessons/2026-10-16-ssr-page-tests-with-prerender.md) — `react-dom/static` z atrapami `next/headers`.

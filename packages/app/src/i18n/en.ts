@@ -126,7 +126,9 @@ export const en = {
       tableResult: 'Best wine for your table',
       staff: 'Pairing lookup',
       staffTable: 'Whole table — staff',
-      howItWorks: 'How we pick your wine'
+      howItWorks: 'How we pick your wine',
+      wineList: 'Wine list',
+      wineDishes: 'Dishes for this wine'
     },
     categories: { Starters: 'Starters', Mains: 'Mains', Desserts: 'Desserts' },
     hero: {
@@ -145,7 +147,11 @@ export const en = {
       tableCardAction: 'Find a bottle for the table',
       pickDish: 'Pick your dish',
       pickDishLead: 'We’ll show the wines from our list that go with it.',
-      menuUpdating: 'Tonight’s menu is being updated. Your waiter can suggest a wine in the meantime.'
+      menuUpdating: 'Tonight’s menu is being updated. Your waiter can suggest a wine in the meantime.',
+      /** the way into the wine list (G16, spec 2026-11-04-guest-experience-completion, R7), under the menu */
+      wineListTitle: 'Starting with the wine?',
+      wineListText: 'Browse our wine list and see which dishes each wine goes with.',
+      wineListAction: 'See the wine list'
     },
     menu: {
       updatingTitle: 'Tonight’s menu is being updated',
@@ -326,6 +332,20 @@ export const en = {
           `${quantityPointEn(f)} ${quantityGlassesEn(f)}`
         ]
       },
+      /** G16, "dishes for this wine": how the dishes for one wine are chosen (spec 2026-11-04-guest-experience-completion, R8) */
+      wineDishes: {
+        summary: 'How do we choose these dishes?',
+        points: (f: EngineFacts, c: ExplainContext) => [
+          `Sommelier’s pairing: ${directorEn(c.director)} recommends this wine with the dish; these come first.`,
+          c.showUnreviewed
+            ? `The other dishes are matched by our pairing rules; ${c.showScores ? `shown from ${f.minModelScore}%.` : 'only good fits are shown.'}`
+            : 'We show only the dishes the sommelier has paired with this wine.',
+          c.showScores
+            ? 'The percentage rates how well this wine suits the dish. A sommelier’s choice changes the order, not the number.'
+            : 'A fuller glass means a better fit. A sommelier’s choice changes the order, not the rating.',
+          'A dish the sommelier ruled out for this wine is never shown.'
+        ]
+      },
       wine: {
         summary: 'What does this score mean?',
         points: (c: WineExplainContext) => [
@@ -362,7 +382,37 @@ export const en = {
       bottle: (ml: number) => `Bottle, ${ml} ml`,
       bottleOnly: 'Bottle only',
       notByGlass: 'Not poured by the glass',
-      choose: 'Choose this wine'
+      choose: 'Choose this wine',
+      /** the link to the dishes for this wine (G16) */
+      goesWith: 'What does this wine go with?'
+    },
+    /** G16, "list" state (spec 2026-11-04-guest-experience-completion, R7) */
+    wineList: {
+      title: 'Wine list',
+      lead: 'Every wine we pour tonight, with glass and bottle prices.',
+      filters: 'Filters',
+      filtersActive: (n: number) => `Filters · ${n}`,
+      sections: 'Wine styles',
+      listNo: (n: number) => `No. ${n}`,
+      glass: (ml: number, price: string) => `Glass ${ml} ml · ${price}`,
+      bottle: (ml: number, price: string) => `Bottle ${ml} ml · ${price}`,
+      notByGlass: 'Not poured by the glass',
+      goesWith: 'What does it go with?',
+      count: (n: number) => `${n} ${n === 1 ? 'wine' : 'wines'}`,
+      noneTitle: 'No wine fits your filters',
+      noneText: 'Try fewer filters, or a different budget.',
+      emptyTitle: 'Tonight’s wine list is being updated',
+      emptyText: 'Your waiter can suggest a wine in the meantime.',
+      clearFilters: 'Clear filters'
+    },
+    /** G16, "dishes for this wine" state (R8) */
+    wineDishes: {
+      heading: 'Goes with',
+      lead: 'Dishes from tonight’s menu that go with this wine.',
+      noneTitle: 'No dish to suggest yet',
+      noneText: 'Your waiter will gladly suggest a dish for this wine.',
+      backToList: 'Back to the wine list',
+      aboutWine: 'About this wine'
     },
     selected: {
       unavailableText: 'It may have sold out tonight. Please choose another.',

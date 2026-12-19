@@ -32,6 +32,21 @@ flowchart LR
 
 **Najkrótsza ścieżka do listy win: 1 dotknięcie** (danie na stronie z kodu QR). Do wyboru wina: 3. Stare adresy `/r/{slug}/dish/{id}` przekierowują (308) na listę win. Na desktopie (≥ 1024 px) menu zostaje w lewej kolumnie obok win (spec `2026-10-15-guest-short-path-and-desktop`).
 
+
+### 1a. Gość zaczyna od wina (E18 F3, spec `2026-11-04-guest-experience-completion`)
+
+```mermaid
+flowchart LR
+  L[Restaurant landing + menu<br>/r/halka] -->|See the wine list| K[Wine list<br>/r/halka/wines]
+  K -->|filter: style, serving, budget| K
+  K -->|What does it go with?| D[Dishes for this wine<br>/r/halka/wine/:id/dishes]
+  W[Wine details<br>/r/halka/wine/:id] -->|What does this wine go with?| D
+  D -->|tap dish| W2[Wine details with the dish<br>/r/halka/wine/:id?dish=]
+  W2 -->|Choose this wine| C[Confirmation]
+```
+
+Karta win (G16) pokazuje aktywne wina z ceną kieliszka i butelki; filtry to linki (bez JavaScriptu). Dania do wina: pary sommeliera na górze (pieczęć tylko przy `approved` / `modified`), potem dania od progu dopasowania, bez dań odrzuconych przez sommeliera. Zdarzenia `wine_list_viewed`, `wine_dishes_viewed`. Od QR do dań do wina: 2 dotknięcia.
+
 ---
 
 ## 2. Whole table: Restaurant → Multiple dishes → Best bottle for table → Recommendation

@@ -1,5 +1,6 @@
 import { DEFAULT_RESTAURANT_SETTINGS, parseDishIds, parsePeople, styleLabel, usagePick, wineUsageScope, type UsageEvent } from '@wine-match/core';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { BottomBar, Button, EmptyState, Explain, LanguageSwitch, PickMark, Score, Seal, TopBar } from '../../../../_components/guest-ui';
 import { guestContext, notFound, type SearchParams } from '@/server/guest-page';
 import { formatPrice, getI18n } from '@/server/i18n';
@@ -28,7 +29,8 @@ function Dots({ label, value, valueLabel }: { label: string; value: number; valu
  * The match glass appears only with a real score for that dish: never from the table result, without a dish, or for a
  * wine the dish does not suggest (spec 2026-10-16-how-it-works-explanations, Q13). "What does this score mean?" sits
  * under the reason (or under the facts when there is none). From the table the chosen number of people (`people`, spec
- * whole-table-waiter-path F4, R16) travels back to G6 and on to G8, which shows the quantity.
+ * whole-table-waiter-path F4, R16) travels back to G6 and on to G8, which shows the quantity. An active wine links to
+ * the dishes it goes with (G16, spec 2026-11-04-guest-experience-completion, Q13).
  */
 export default async function WinePage({ params, searchParams }: Props) {
   const { slug, wineId } = await params;
@@ -120,6 +122,13 @@ export default async function WinePage({ params, searchParams }: Props) {
             <Dots label={w.tannin} value={p.tannin} valueLabel={w.dots(p.tannin)} />
             <Dots label={w.sweetness} value={p.sweetness} valueLabel={w.dots(p.sweetness)} />
           </div>
+
+          {/* G16, "dishes for this wine" (spec 2026-11-04-guest-experience-completion, Q13): the way back from the wine to the menu */}
+          <Link href={href(`/r/${slug}/wine/${wine.id}/dishes`, prefs)} data-goes-with={wine.id}
+            className="-ml-1 mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-body font-semibold text-wine underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-wine">
+            {w.goesWith}
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+          </Link>
 
           <fieldset className="mt-6 grid grid-cols-2 gap-2.5 border-0 p-0">
             <legend className="sr-only">{w.howServed}</legend>

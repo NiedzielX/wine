@@ -29,6 +29,10 @@ G0  Restaurant landing + menu ................. /r/{slug}
  │           └─ G8  Selection confirmation
  ├─ G9  Staff lookup (waiter) ................. /r/{slug}/staff?dish={dishId}
  │   └─ G11 Whole table (waiter) ............... /r/{slug}/staff/table?dishes=&wine=   (przełącznik „One dish / Whole table” na G9 i G11)
+ ├─ G16 Wine list ............................. /r/{slug}/wines?styles=&serving=&maxPrice=
+ │   ├─ G7  Wine details ....................... /r/{slug}/wine/{wineId}
+ │   └─ G16 Dishes for this wine ............... /r/{slug}/wine/{wineId}/dishes   (także z G7: „What does this wine go with?”)
+ │       └─ G7  Wine details ................... /r/{slug}/wine/{wineId}?dish={dishId}
  └─ G12 How we pick your wine ................. /r/{slug}/how-it-works   (także ze stopki G3)
 
 Stany systemowe: unknown restaurant (dowolny błędny slug), ?demo=loading|empty|error
@@ -50,6 +54,11 @@ flowchart TD
   G0 --> G12[G12 How we pick your wine]
   G3 --> G12
   G12 --> G0
+  G0 --> G16[G16 Wine list]
+  G16 --> G7
+  G16 --> G16d[G16 Dishes for this wine]
+  G7 --> G16d
+  G16d --> G7
 ```
 
 **Zasady nawigacji gościa**

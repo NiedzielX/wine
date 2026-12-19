@@ -14,6 +14,7 @@ import {
   TABLE_MIN_WEIGHT, TABLE_ML_PER_PERSON, TABLE_PEOPLE_MAX, TABLE_PEOPLE_MIN, TABLE_REJECTED_CAP, TABLE_SOMMELIER_BONUS, tableFit, tablePeople,
   tableQuantity, type TableDishScore, WEAK_DISH_THRESHOLD
 } from '../src/engine/table';
+import { recommendDishesForWine } from '../src/engine/reverse';
 import * as CoreIndex from '../src/index';
 
 const dish = (id: string) => DISHES.find((d) => d.id === id) as Dish;
@@ -540,5 +541,115 @@ describe('ENGINE_FACTS', () => {
     expect(recommendForDish(ribeye, WINES, [], { ...DEFAULT_PREFS, maxPrice: 0 }).items).toHaveLength(ENGINE_FACTS.budgetFallbackCount);
     expect(recommendForTable([ribeye, dish('d_duck')], WINES, [], DEFAULT_PREFS).items).toHaveLength(ENGINE_FACTS.tableLimit);
     for (const d of DISHES) for (const w of WINES) expect(pairingScore(d, w).score).toBeLessThanOrEqual(ENGINE_FACTS.maxScore);
+  });
+});
+
+/**
+ * Reverse pairing, the dishes for one wine (spec 2026-11-04-guest-experience-completion, F3, AC12, AC14). Relations,
+ * not numbers, so the tests survive the calibration of E16 (Q18).
+ */
+describe('reverse.*', () => {
+  const published = DISHES.filter((d) => d.status === 'published');
+  const ids = (wineId: string, dishes: Dish[] = published, pairings: Pairing[] = [], showUnreviewed = true) =>
+    recommendDishesForWine(wine(wineId), dishes, pairings, { showUnreviewed }).items.map((i) => i.dish.id);
+
+  it('reverse.raw_score: each dish carries the raw pairingScore and the engine reason; nothing below the floor', () => {
+    for (const w of WINES.filter((x) => x.active)) {
+      for (const item of recommendDishesForWine(w, published, []).items) {
+        const raw = pairingScore(item.dish, w);
+        expect(item.matchScore).toBe(raw.score);
+        expect(item.why).toBe(raw.why);
+        expect(item.tier).toBe(2);
+        expect(item.sommelier).toBeNull();
+      }
+    }
+  });
+
+  it('reverse.min_score: an engine-only dish is listed exactly when its raw score reaches MIN_MODEL_SCORE', () => {
+    const w = wine('w_batailley');
+    const expected = published.filter((d) => pairingScore(d, w).score >= MIN_MODEL_SCORE).map((d) => d.id).sort();
+    expect(ids('w_batailley').sort()).toEqual(expected);
+    // the floor is real for this wine: some dishes are below it
+    expect(expected.length).toBeLessThan(published.length);
+  });
+
+  it('reverse.rejected_excluded: a rejected pair removes the dish, also when its score is high', () => {
+    const top = ids('w_batailley')[0];
+    const rejected = pairing({ dishId: top, wineId: 'w_batailley', status: 'rejected', role: null, rank: null });
+    expect(ids('w_batailley', published, [rejected])).not.toContain(top);
+  });
+
+  it('reverse.order: the primary pair leads, then other approved pairs by rank, then the engine by score, price, id', () => {
+    // a weak dish for this wine made the sommelier's primary, another approved with rank 1, one with rank 2
+    const scores = published.map((d) => ({ id: d.id, s: pairingScore(d, wine('w_savigny')).score })).sort((a, b) => a.s - b.s);
+    const [low, mid, mid2] = scores;
+    const pairs = [
+      pairing({ id: 'a', dishId: mid2.id, wineId: 'w_savigny', status: 'modified', role: 'alternative', rank: 2 }),
+      pairing({ id: 'b', dishId: mid.id, wineId: 'w_savigny', status: 'approved', role: 'alternative', rank: 1 }),
+      pairing({ id: 'c', dishId: low.id, wineId: 'w_savigny', status: 'approved', role: 'primary', rank: 1 })
+    ];
+    const items = recommendDishesForWine(wine('w_savigny'), published, pairs).items;
+    expect(items.slice(0, 3).map((i) => i.dish.id)).toEqual([low.id, mid.id, mid2.id]);
+    expect(items.slice(0, 3).map((i) => i.tier)).toEqual([0, 1, 1]);
+    // a sommelier pair below the floor is still listed, with its raw score
+    expect(items[0].matchScore).toBe(low.s);
+    const engine = items.slice(3);
+    for (let k = 1; k < engine.length; k++) {
+      const [a, b] = [engine[k - 1], engine[k]];
+      expect(a.matchScore > b.matchScore || (a.matchScore === b.matchScore && (a.dish.price < b.dish.price || (a.dish.price === b.dish.price && a.dish.id < b.dish.id)))).toBe(true);
+    }
+  });
+
+  it('reverse.raw_score: the seal goes only with approved / modified pairs; a suggested pair is the engine’s', () => {
+    const suggested = pairing({ dishId: 'd_duck', wineId: 'w_savigny', status: 'suggested', role: 'primary', rank: 1, comment: 'not shown' });
+    const approved = pairing({ id: 'p2', dishId: 'd_tartare', wineId: 'w_savigny', status: 'approved', role: 'primary', rank: 1, comment: 'Say this' });
+    const items = recommendDishesForWine(wine('w_savigny'), published, [suggested, approved]).items;
+    const byDish = new Map(items.map((i) => [i.dish.id, i]));
+    expect(byDish.get('d_duck')?.sommelier ?? null).toBeNull();
+    expect(byDish.get('d_duck')?.why).not.toBe('not shown');
+    expect(byDish.get('d_tartare')).toMatchObject({ tier: 0, sommelier: { status: 'approved', role: 'primary' }, why: 'Say this' });
+    expect(items.filter((i) => i.sommelier).every((i) => i.sommelier!.status === 'approved' || i.sommelier!.status === 'modified')).toBe(true);
+    // the displayed number is never boosted
+    expect(byDish.get('d_tartare')!.matchScore).toBe(pairingScore(dish('d_tartare'), wine('w_savigny')).score);
+  });
+
+  it('reverse.sommelier_only: without unreviewed wines only the sommelier’s pairs are listed', () => {
+    const approved = pairing({ dishId: 'd_duck', wineId: 'w_savigny', status: 'approved', role: 'primary', rank: 1 });
+    expect(ids('w_savigny', published, [approved], false)).toEqual(['d_duck']);
+    expect(ids('w_savigny', published, [], false)).toEqual([]);
+  });
+
+  it('reverse.inactive_wine: an inactive wine has no dishes', () => {
+    expect(recommendDishesForWine({ ...wine('w_savigny'), active: false }, published, []).items).toEqual([]);
+  });
+
+  it('is deterministic: the same list for dishes and pairings in any order', () => {
+    const decided = demo.pairings.filter((p) => p.status !== 'suggested');
+    for (const w of demo.wines.filter((x) => x.active)) {
+      const a = recommendDishesForWine(w, demo.dishes, decided).items.map((i) => i.dish.id);
+      const b = recommendDishesForWine(w, [...demo.dishes].reverse(), [...decided].reverse()).items.map((i) => i.dish.id);
+      expect(b, w.id).toEqual(a);
+    }
+  });
+
+  it('on the demo (Halka): every active wine has a dish or an empty list, and no high-tannin red is topped by fish (AC14)', () => {
+    const decided = demo.pairings.filter((p) => p.status !== 'suggested');
+    const shown = demo.dishes.filter((d) => d.status === 'published');
+    let reds = 0;
+    for (const w of demo.wines.filter((x) => x.active)) {
+      const items = recommendDishesForWine(w, shown, decided).items;
+      expect(Array.isArray(items)).toBe(true);
+      if (w.profile.style === 'red' && w.profile.tannin >= 4 && items[0]) {
+        reds++;
+        expect(['fish', 'shellfish'], `${w.id} → ${items[0].dish.id}`).not.toContain(items[0].dish.profile.protein);
+      }
+    }
+    expect(reds).toBeGreaterThan(0);
+    // the demo list is not empty: most wines have something to say
+    expect(demo.wines.filter((w) => w.active && recommendDishesForWine(w, shown, decided).items.length > 0).length).toBeGreaterThan(demo.wines.length / 2);
+  });
+
+  it('is exported from the package entry point', () => {
+    expect(CoreIndex.recommendDishesForWine).toBe(recommendDishesForWine);
   });
 });

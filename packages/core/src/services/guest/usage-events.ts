@@ -42,7 +42,14 @@ export type UsageEvent =
     props: { source: 'staff'; dishIds: string[]; wineIds: string[]; pickedWineId?: string; prefs: UsagePrefs; splitSuggested: boolean; budgetRelaxed: boolean; people?: number };
   }
   /** the "How we pick your wine" page (G12) was viewed: one cheap signal of interest in the long explanation (E07 Q9) */
-  | { name: 'explainer_viewed' };
+  | { name: 'explainer_viewed' }
+  /**
+   * the guest's wine list (G16, spec 2026-11-04-guest-experience-completion, R18): `prefs` as `prefsToQuery` writes them,
+   * `wineIds` the wines shown, in display order. Not an exposure of the learning layer (E17).
+   */
+  | { name: 'wine_list_viewed'; props: { prefs: UsagePrefs; wineIds: string[] } }
+  /** the dishes for one wine (G16, R18): `dishIds` the dishes shown, in display order */
+  | { name: 'wine_dishes_viewed'; wineId: string; props: { dishIds: string[] } };
 
 /** The engine tier of a recommendation in the words of the API and the events. */
 export const usageTier = (item: Pick<RecommendationItem, 'tier'>): UsageTier =>
